@@ -27,6 +27,11 @@ export default function Cookies() {
           <strong>Preferência de tema (armazenamento local):</strong> o item <code>theme</code> guarda se você
           prefere o modo claro ou escuro. Fica só no seu navegador e não identifica você.
         </li>
+        <li>
+          <strong>Última forma de login (armazenamento local):</strong> o item <code>ultimo_login</code> guarda se
+          você entrou pela última vez com Google ou com e-mail, para destacar essa opção na tela de login.
+          Fica só no seu navegador e não identifica você.
+        </li>
       </ul>
 
       <h2>2. O que não usamos</h2>
