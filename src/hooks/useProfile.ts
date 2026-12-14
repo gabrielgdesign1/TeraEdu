@@ -37,7 +37,9 @@ export function useProfile() {
       setProfile(data as UserProfile)
     } else {
       // Cria perfil vazio se não existe ainda
-      const nome = (user.user_metadata?.nome as string) ?? user.email?.split('@')[0] ?? null
+      // cadastro por e-mail manda `nome`; login com Google manda `full_name`
+      const meta = user.user_metadata ?? {}
+      const nome = (meta.nome || meta.full_name || meta.name || user.email?.split('@')[0] || null) as string | null
       const novo = { id: user.id, nome, onboarding_ok: false }
       await supabase.from('user_profiles').upsert(novo)
       setProfile({
