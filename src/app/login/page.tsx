@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { motion } from 'framer-motion'
@@ -22,6 +23,7 @@ export default function Login() {
   const [nome, setNome] = useState('')
   const [loading, setLoading] = useState(false)
   const [erro, setErro] = useState('')
+  const [aceite, setAceite] = useState(false)
 
   useEffect(() => {
     setMounted(true)
@@ -54,10 +56,15 @@ export default function Login() {
         router.refresh()
       }
     } else {
+      if (!aceite) {
+        setErro('Para criar a conta, aceite os Termos de uso e a Política de privacidade.')
+        setLoading(false)
+        return
+      }
       const res = await fetch('/api/auth/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, nome }),
+        body: JSON.stringify({ email, password, nome, aceite }),
       })
       const dados = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -196,6 +203,22 @@ export default function Login() {
               </div>
             )}
 
+            {!isLogin && (
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={aceite}
+                  onChange={(e) => setAceite(e.target.checked)}
+                  className="accent-brand w-4 h-4 mt-0.5 shrink-0"
+                />
+                <span className="text-text-muted text-xs leading-relaxed">
+                  Li e aceito os <Link href="/termos" target="_blank" className="text-brand hover:underline">Termos de uso</Link> e
+                  a <Link href="/privacidade" target="_blank" className="text-brand hover:underline">Política de privacidade</Link>.
+                  Tenho 13 anos ou mais e, se for menor de 18, tenho autorização dos meus responsáveis.
+                </span>
+              </label>
+            )}
+
             {erro && <p className="text-red-500 text-sm bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-2.5">{erro}</p>}
             {mensagem && <p className="text-green-600 dark:text-green-400 text-sm bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-2.5">{mensagem}</p>}
 
@@ -223,7 +246,7 @@ export default function Login() {
           </p>
 
           <p className="text-center text-text-faint text-xs mt-10">
-            © 2026 TeraEdu · Todos os direitos reservados
+            © 2026 TeraEdu · <Link href="/termos" className="hover:text-text">Termos</Link> · <Link href="/privacidade" className="hover:text-text">Privacidade</Link> · <Link href="/cookies" className="hover:text-text">Cookies</Link>
           </p>
         </motion.div>
       </div>

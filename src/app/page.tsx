@@ -14,6 +14,7 @@ import {
   Trophy, LayoutDashboard, GraduationCap, Flame,
 } from "lucide-react"
 import { flutuar } from "@/lib/flutuar"
+import { EMAIL_CONTATO } from "@/lib/legal"
 
 /* ═══════════════════════════ helpers ═══════════════════════════ */
 
@@ -854,9 +855,10 @@ export default function Home() {
           </div>
           <p className="text-text-faint text-xs">© 2026 TeraEdu · Todos os direitos reservados</p>
           <div className="flex gap-6">
-            <a href="#" className="text-text-muted hover:text-text text-xs transition-colors">Termos de uso</a>
-            <a href="#" className="text-text-muted hover:text-text text-xs transition-colors">Privacidade</a>
-            <a href="#" className="text-text-muted hover:text-text text-xs transition-colors">Contato</a>
+            <Link href="/termos" className="text-text-muted hover:text-text text-xs transition-colors">Termos de uso</Link>
+            <Link href="/privacidade" className="text-text-muted hover:text-text text-xs transition-colors">Privacidade</Link>
+            <Link href="/cookies" className="text-text-muted hover:text-text text-xs transition-colors">Cookies</Link>
+            <a href={`mailto:${EMAIL_CONTATO}`} className="text-text-muted hover:text-text text-xs transition-colors">Contato</a>
           </div>
         </div>
       </footer>
