@@ -125,15 +125,16 @@ const DEGRAUS = ['lg:ml-0', 'lg:ml-[15%]', 'lg:ml-[30%]', 'lg:ml-[45%]']
 const NAV_LINKS = [
   { name: 'Funcionalidades', url: '#features' },
   { name: 'Como funciona',   url: '#como-funciona' },
-  { name: 'Depoimentos',     url: '#depoimentos' },
+  { name: 'Na prática',      url: '#na-pratica' },
 ]
 
-const DEPOIMENTOS = [
-  { nome: "Sarah Costa",   papel: "Aprovada em Medicina",   texto: "O TeraEdu mudou minha forma de estudar. A IA tutora me salvou em Química Orgânica, explicava de um jeito que eu finalmente entendia.", tag: "Medicina" },
-  { nome: "Miguel Chen",   papel: "Aprovado em Engenharia", texto: "Os flashcards automáticos são incríveis. Nunca conseguia manter consistência na revisão, mas com repetição espaçada ficou fácil.", tag: "Engenharia" },
-  { nome: "Emília Alves",  papel: "Aprovada em Direito",    texto: "O banco de questões é enorme e bem organizado. Fiz mais de 500 questões de Português e minha nota no ENEM subiu 80 pontos.", tag: "Direito" },
-  { nome: "David Rocha",   papel: "Aprovado em Computação", texto: "Os resumos gerados pela IA economizaram semanas de estudo. O plano de estudos me manteve consistente até a prova.", tag: "Computação" },
-  { nome: "Jéssica Nunes", papel: "Aprovada em Psicologia", texto: "O plano de estudos personalizado me ajudou a organizar minha rotina caótica entre escola, cursinho e vida pessoal.", tag: "Psicologia" },
+/* cada card descreve algo que existe no app hoje: ao mudar a função, mude o texto */
+const NA_PRATICA = [
+  { icon: Layers,        titulo: "Do PDF ao flashcard",      onde: "Flashcards",          texto: "Digite um tema, cole um texto ou envie um PDF. A IA monta os cards e eles ficam salvos no seu histórico." },
+  { icon: MessageCircle, titulo: "Pergunte ao resumo",       onde: "Resumos",             texto: "Ficou com dúvida no meio do resumo? Pergunte ali mesmo e a IA responde com base no que você está lendo." },
+  { icon: FileQuestion,  titulo: "Discursivas corrigidas",   onde: "Questões da UNESP",   texto: "Escreva sua resposta e a IA compara com o gabarito da banca. Ela mostra o que você acertou e o que faltou." },
+  { icon: Calendar,      titulo: "Datas das provas",         onde: "Vestibulares",        texto: "Inscrições, fases, taxas e links oficiais do ENEM, FUVEST, UNICAMP, UNESP, ITA, IME e outros, em um só lugar." },
+  { icon: BarChart3,     titulo: "Seus pontos fracos",       onde: "Desempenho",          texto: "Veja sua porcentagem de acertos em cada matéria e descubra em qual delas vale a pena focar agora." },
 ]
 
 /* ═══════════════════ mini-UI (eco do app interno) ═══════════════════ */
@@ -196,7 +197,7 @@ function HeroVitrine() {
                 {[
                   { r: 'Questões resolvidas', v: '128', d: '+12 essa semana' },
                   { r: 'Sequência atual',     v: '7',   d: 'Continue assim!', fogo: true },
-                  { r: 'Flashcards revisados', v: '64', d: '18 para hoje' },
+                  { r: 'Flashcards revisados', v: '64', d: '+18 essa semana' },
                 ].map(c => (
                   <div key={c.r} className="rounded-2xl border border-border/60 p-3 sm:p-4">
                     <p className="text-text-faint text-[10px] sm:text-[11px] mb-1.5 leading-tight">{c.r}</p>
@@ -287,7 +288,7 @@ function HeroVitrine() {
         <div className="flutuar" style={flutuar({ y: -7, dur: 4.2, delay: 1 })}>
           <GlassPanel className="px-4 py-3 flex items-center gap-2">
             <Trophy size={14} className="text-brand" />
-            <span className="text-text text-[11px] font-semibold whitespace-nowrap">+80 pts no ENEM</span>
+            <span className="text-text text-[11px] font-semibold whitespace-nowrap">Tarefa do dia concluída</span>
           </GlassPanel>
         </div>
       </div>
@@ -590,11 +591,11 @@ export default function Home() {
               <h2 className="text-[clamp(2.2rem,4vw,4.2rem)] font-black leading-[0.9] tracking-tight relative z-[5]">
                 <LineReveal lines={[
                   { text: 'Tudo que você',       className: 'text-text-muted font-extralight' },
-                  { text: 'precisa para passar.', className: 'text-text' },
+                  { text: 'usa para estudar.', className: 'text-text' },
                 ]} />
               </h2>
               <motion.p className="text-text-muted max-w-sm mt-5 text-sm leading-relaxed relative z-[5]" {...inView(0.24)}>
-                Ferramentas com IA pensadas para o estudante brasileiro conquistar sua vaga.
+                Ferramentas com IA para quem vai fazer o ENEM e os vestibulares brasileiros.
               </motion.p>
             </div>
 
@@ -602,15 +603,15 @@ export default function Home() {
               { icon: MessageCircle, titulo: "IA Tutora",            span: "md:col-span-4", mock: <MockChat />,
                 desc: "Tire dúvidas sobre qualquer conteúdo do ensino médio em tempo real, com explicações claras e exemplos práticos." },
               { icon: FileQuestion,  titulo: "Banco de Questões",    span: "md:col-span-2", mock: <MockQuestao />,
-                desc: "Questões do ENEM, FUVEST, UNICAMP e outros vestibulares, organizadas por matéria e assunto." },
+                desc: "Questões do ENEM, FUVEST, UNICAMP e outros vestibulares, organizadas por prova, matéria e ano." },
               { icon: Layers,        titulo: "Flashcards com IA",    span: "md:col-span-2 md:col-start-1 md:row-start-2", mock: <MockFlashcard />,
-                desc: "A IA cria flashcards automaticamente a partir do conteúdo que você estuda, com revisão espaçada." },
+                desc: "A IA cria flashcards a partir de um tema, de um texto ou de um PDF seu, e guarda tudo para você revisar." },
               { icon: FileText,      titulo: "Resumos Automáticos",  span: "md:col-span-2", mock: <MockResumo />,
-                desc: "Gere resumos completos de qualquer tema em segundos, ou envie seu material e deixe a IA resumir." },
+                desc: "Gere o resumo de um tema, ou envie seu material e deixe a IA resumir." },
               { icon: BarChart3,     titulo: "Painel de Desempenho", span: "md:col-span-2", mock: <MockChart />,
                 desc: "Acompanhe seu progresso por matéria, veja pontos fracos e receba sugestões personalizadas." },
               { icon: Calendar,      titulo: "Plano de Estudos",     span: "md:col-span-2", mock: <MockPlano />,
-                desc: "A IA monta um cronograma personalizado com base na sua prova, tempo disponível e pontos de reforço — e reagenda quando a vida acontece." },
+                desc: "A IA monta um cronograma personalizado com base na sua prova, tempo disponível e matérias em que você tem dificuldade." },
             ].map((f, i) => (
               <motion.div
                 key={f.titulo}
@@ -646,16 +647,16 @@ export default function Home() {
           <h2 className="text-[clamp(2.2rem,5vw,5.2rem)] font-black leading-[0.9] tracking-tight mb-16">
             <LineReveal lines={[
               { text: 'Simples,',            className: 'text-text-muted font-extralight' },
-              { text: 'rápido e eficiente.', className: 'text-text' },
+              { text: 'do cadastro ao estudo.', className: 'text-text' },
             ]} />
           </h2>
 
           <div ref={stepsRef} className="relative flex flex-col">
             {[
-              { num: "01", titulo: "Crie sua conta grátis",            desc: "Cadastre-se em menos de 1 minuto. Sem cartão de crédito, sem burocracia." },
+              { num: "01", titulo: "Crie sua conta grátis",            desc: "Cadastre-se com o Google ou com seu e-mail. Não precisa de cartão de crédito." },
               { num: "02", titulo: "Escolha sua prova e matérias",     desc: "Diga para o TeraEdu qual é o seu objetivo — ENEM, FUVEST, UNICAMP — e quais matérias quer focar." },
               { num: "03", titulo: "A IA monta seu plano",             desc: "Com base na sua prova e disponibilidade, a IA cria um cronograma de estudos personalizado para você." },
-              { num: "04", titulo: "Estude com as ferramentas certas", desc: "Use questões, flashcards, resumos e a tutora de IA para absorver o conteúdo de forma eficiente." },
+              { num: "04", titulo: "Estude com as ferramentas certas", desc: "Use questões, flashcards, resumos e a tutora de IA para estudar o conteúdo de cada dia." },
             ].map((p, i) => (
               <motion.div
                 key={i}
@@ -686,21 +687,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ══════════════════════ DEPOIMENTOS ══════════════════════ */}
-      <section id="depoimentos" className="py-28 px-6 lg:px-10 border-t border-border overflow-hidden">
+      {/* ══════════════════════ NA PRÁTICA ══════════════════════ */}
+      <section id="na-pratica" className="py-28 px-6 lg:px-10 border-t border-border overflow-hidden">
         <div className="max-w-7xl mx-auto">
           <div className="mb-20 text-center">
             <h2 className="text-[clamp(2.2rem,5vw,5rem)] font-black leading-[0.9] tracking-tight">
               <LineReveal lines={[
-                { text: 'O que os',      className: 'text-text-muted font-extralight' },
-                { text: 'alunos dizem.', className: 'text-text' },
+                { text: 'O TeraEdu',   className: 'text-text-muted font-extralight' },
+                { text: 'na prática.', className: 'text-text' },
               ]} />
             </h2>
           </div>
 
           {/* leque de cards */}
           <div className="hidden md:flex justify-center items-center px-10" style={{ perspective: 1400 }}>
-            {DEPOIMENTOS.map((d, i, arr) => {
+            {NA_PRATICA.map((d, i, arr) => {
               const centro  = (arr.length - 1) / 2
               const offset  = i - centro
               const rotate  = offset * 7
@@ -710,7 +711,7 @@ export default function Home() {
 
               return (
                 <motion.div
-                  key={d.nome}
+                  key={d.titulo}
                   className="card-bevel relative w-64 flex-shrink-0 border border-border rounded-3xl p-6 cursor-default"
                   style={{ marginLeft: i === 0 ? 0 : -36, zIndex: zBase, transformOrigin: 'bottom center' }}
                   initial={{ opacity: 0, y: 60, rotate: 0 }}
@@ -729,16 +730,15 @@ export default function Home() {
                     whileHover={{ opacity: 1 }}
                   />
                   <div className="relative z-10 flex items-center gap-2.5 mb-4">
-                    <div className="w-8 h-8 rounded-full bg-brand/20 border border-brand/40 flex items-center justify-center text-brand font-bold text-xs flex-shrink-0">
-                      {d.nome[0]}
+                    <div className="w-8 h-8 rounded-full bg-brand/20 border border-brand/40 flex items-center justify-center text-brand flex-shrink-0">
+                      <d.icon size={14} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-text text-sm font-semibold leading-tight truncate">{d.nome}</p>
-                      <p className="text-text-faint text-[11px] leading-tight truncate">{d.papel}</p>
+                      <p className="text-text text-sm font-semibold leading-tight">{d.titulo}</p>
                     </div>
                   </div>
                   <p className="relative z-10 text-text-muted text-[13px] leading-relaxed mb-5">{d.texto}</p>
-                  <p className="relative z-10 text-brand text-xs font-semibold">{d.tag}</p>
+                  <p className="relative z-10 text-brand text-xs font-semibold">{d.onde}</p>
                 </motion.div>
               )
             })}
@@ -746,25 +746,25 @@ export default function Home() {
 
           {/* mobile */}
           <div className="grid grid-cols-1 gap-4 md:hidden">
-            {DEPOIMENTOS.slice(0, 3).map((d, i) => (
+            {NA_PRATICA.map((d, i) => (
               <motion.div
-                key={d.nome}
+                key={d.titulo}
                 className="card-bevel border border-border rounded-3xl p-6 flex flex-col gap-5"
                 initial={{ opacity: 0, transform: 'translateY(24px)' }}
                 whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ duration: 0.5, delay: i * 0.08 }}
               >
-                <p className="text-text text-sm leading-relaxed">&ldquo;{d.texto}&rdquo;</p>
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-brand rounded-xl flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
-                    {d.nome[0]}
+                  <div className="w-9 h-9 bg-brand rounded-xl flex items-center justify-center text-white flex-shrink-0">
+                    <d.icon size={16} />
                   </div>
                   <div>
-                    <p className="text-text text-sm font-semibold">{d.nome}</p>
-                    <p className="text-text-faint text-xs mt-0.5">{d.papel}</p>
+                    <p className="text-text text-sm font-semibold">{d.titulo}</p>
+                    <p className="text-text-faint text-xs mt-0.5">{d.onde}</p>
                   </div>
                 </div>
+                <p className="text-text text-sm leading-relaxed">{d.texto}</p>
               </motion.div>
             ))}
           </div>
@@ -819,7 +819,7 @@ export default function Home() {
                   ]} />
                 </h2>
                 <motion.p className="text-text-muted text-lg max-w-lg mx-auto mb-12" {...inView(0.24)}>
-                  Junte-se a milhares de estudantes que já estão usando o TeraEdu para estudar com inteligência.
+                  Monte seu plano de estudos, resolva questões de provas anteriores e tire dúvidas com a IA.
                 </motion.p>
                 <motion.div {...inView(0.32)}>
                   <Magnetic>

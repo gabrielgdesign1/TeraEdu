@@ -10,7 +10,7 @@ import { flutuar } from '@/lib/flutuar'
 import { createClient } from '@/lib/supabase'
 import {
   Sun, Moon, Mail, Lock, User, Eye, EyeOff, ArrowRight, ArrowLeft,
-  Sparkles, MessageCircle, Flame, Trophy,
+  Sparkles, MessageCircle, Flame, Calendar,
 } from 'lucide-react'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -379,7 +379,7 @@ export default function Login() {
             <div className="w-8 h-8 bg-brand rounded-xl flex items-center justify-center"><MessageCircle size={14} className="text-white" /></div>
             <div>
               <p className="text-white text-xs font-semibold leading-tight">IA Tutora</p>
-              <p className="text-white/60 text-[10px]">Dúvidas em segundos</p>
+              <p className="text-white/60 text-[10px]">Tire dúvidas por chat</p>
             </div>
           </div>
 
@@ -398,10 +398,10 @@ export default function Login() {
             className="flutuar absolute bottom-[30%] right-[14%] rounded-2xl border border-white/15 bg-white/10 backdrop-blur-xl px-4 py-3 flex items-center gap-2.5 shadow-2xl"
             style={flutuar({ y: -8, dur: 4.8, delay: 1.6 })}
           >
-            <div className="w-8 h-8 bg-white/15 rounded-xl flex items-center justify-center"><Trophy size={14} className="text-brand" /></div>
+            <div className="w-8 h-8 bg-white/15 rounded-xl flex items-center justify-center"><Calendar size={14} className="text-brand" /></div>
             <div>
-              <p className="text-white text-xs font-semibold leading-tight">+80 pts no ENEM</p>
-              <p className="text-white/60 text-[10px]">Média dos alunos</p>
+              <p className="text-white text-xs font-semibold leading-tight">Plano de estudos</p>
+              <p className="text-white/60 text-[10px]">Montado para a sua prova</p>
             </div>
           </div>
 
@@ -415,14 +415,7 @@ export default function Login() {
               Estude mais inteligente,<br />
               <span className="text-brand">não mais difícil.</span>
             </p>
-            <div className="flex items-center gap-3">
-              <div className="flex -space-x-2">
-                {['A', 'M', 'E', 'D'].map((l, i) => (
-                  <div key={i} className="w-7 h-7 rounded-full bg-brand/90 border-2 border-black/40 flex items-center justify-center text-white text-[10px] font-bold">{l}</div>
-                ))}
-              </div>
-              <p className="text-white/60 text-xs">Milhares de estudantes já estudam com o TeraEdu</p>
-            </div>
+            <p className="text-white/60 text-xs">Questões, resumos, flashcards e tutora com IA em um só lugar</p>
           </div>
         </motion.div>
       </div>

@@ -19,7 +19,7 @@ bevel no app todo + hero nova da landing + este handoff). Nada pela metade.
 2. **Landing redesenhada** (`src/app/page.tsx`): hero centralizado com `HeroVitrine`
    (painel do app inclinado em 3D sobre um "horizonte" laranja, chips flutuando), sem
    eyebrows nem marquee, todos os cards com `.card-bevel`, features em bento, "Como funciona"
-   em escada (título à esquerda), depoimentos em leque (título centralizado), CTA centralizado.
+   em escada (título à esquerda), "Na prática" em leque (título centralizado), CTA centralizado.
 3. **Auditoria de segurança completa** (commit `423eb67`) — ver seção 🔒.
 4. **Questões:** fonte/citação em destaque discreto e imagens do ENEM (`QuestaoTexto.tsx`,
    imagens vêm de `https://enem.dev`).
@@ -31,9 +31,9 @@ bevel no app todo + hero nova da landing + este handoff). Nada pela metade.
 
 **Próximos passos sugeridos (nenhum foi pedido ainda — pergunte ao dono antes):**
 
-- ⚖️ **Risco legal na landing:** depoimentos são fictícios e o CTA diz "Junte-se a milhares
-  de estudantes" (`page.tsx` ~linha 821). Isso pode ser propaganda enganosa (CDC/CONAR).
-  Trocar por depoimentos reais ou remover a seção/frase.
+- **Promessas da landing e do login:** só dizem o que o app faz (dezembro de 2026). Depoimentos,
+  "+80 pts" e "milhares de estudantes" saíram por não terem prova. Só volte a usar com dados ou
+  relatos reais e autorizados.
 - Links do rodapé (`Termos de uso`, `Privacidade`, `Contato`, `page.tsx` ~857) apontam para
   `#`. Criar as páginas (Termos e Privacidade são exigidos pela LGPD).
 - Checkout/pagamento ainda não existe (ver Problemas conhecidos).
@@ -83,7 +83,7 @@ API que pareça familiar mas incerta.
 ```
 src/
 ├── app/
-│   ├── page.tsx              # landing (HeroVitrine, bento, escada, depoimentos, CTA)
+│   ├── page.tsx              # landing (HeroVitrine, bento, escada, na prática, CTA)
 │   ├── globals.css           # tokens + classes visuais (botao-brand, card-bevel, horizonte...)
 │   ├── login/page.tsx        # login + cadastro (mesma página, toggle)
 │   ├── redefinir-senha/
@@ -330,7 +330,6 @@ middleware local, copie temporariamente para `src/middleware.ts`.
    estabelecido — **não "corrigir" sem pedido.**
 5. `/api/flashcards` e `/api/resumos` têm `else` morto que trata PDF base64 e estoura 500 com
    `modo` inesperado. Trocar por `else if (modo === 'pdf')` + 400.
-6. Landing: depoimentos fictícios, "milhares de estudantes" e links `#` no rodapé (ver topo).
 
 ---
 
