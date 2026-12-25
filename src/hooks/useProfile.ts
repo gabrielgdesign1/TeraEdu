@@ -18,6 +18,9 @@ export type UserProfile = {
   plano: 'gratuito' | 'plus' | 'premium'
 }
 
+// A barra lateral e a página têm cada uma o seu useProfile; o evento mantém todos iguais.
+const PERFIL_ATUALIZADO = 'perfil-atualizado'
+
 export function useProfile() {
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -53,6 +56,12 @@ export function useProfile() {
 
   useEffect(() => { load() }, [load])
 
+  useEffect(() => {
+    const atualizar = (e: Event) => setProfile((e as CustomEvent<UserProfile>).detail)
+    window.addEventListener(PERFIL_ATUALIZADO, atualizar)
+    return () => window.removeEventListener(PERFIL_ATUALIZADO, atualizar)
+  }, [])
+
   /** Devolve false quando o banco não gravou, para a tela não dizer "Salvo!" à toa. */
   async function salvarProfile(campos: Partial<Omit<UserProfile, 'id'>>): Promise<boolean> {
     if (!profile) return false
@@ -64,7 +73,7 @@ export function useProfile() {
       .select()
       .single()
     if (!data) return false
-    setProfile(data as UserProfile)
+    window.dispatchEvent(new CustomEvent(PERFIL_ATUALIZADO, { detail: data }))
     return true
   }
 

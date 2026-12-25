@@ -11,6 +11,7 @@ export type UserStats = {
   minutos_total: number
   minutos_semana: number
   sequencia_dias: number
+  sequencia_maxima?: number
   ultima_atividade: string | null
 }
 

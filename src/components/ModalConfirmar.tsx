@@ -15,7 +15,11 @@ export function ModalConfirmar({ titulo, children, cancelar, confirmar, ocupado 
   onConfirmar: () => void
 }) {
   useEffect(() => {
-    const aoTeclar = (e: KeyboardEvent) => { if (e.key === 'Escape' && !ocupado) onCancelar() }
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()   // não fecha também o <dialog> que estiver por baixo
+      if (!ocupado) onCancelar()
+    }
     window.addEventListener('keydown', aoTeclar)
     return () => window.removeEventListener('keydown', aoTeclar)
   }, [ocupado, onCancelar])
