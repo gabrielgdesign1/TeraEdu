@@ -6,7 +6,7 @@ import {
   Sparkles, BookOpen,
   ChevronRight, ChevronDown, CheckCircle2, XCircle, RotateCcw,
   Trophy, GraduationCap, Timer, Pencil,
-  Bookmark, BookmarkCheck, Trash2
+  Bookmark, BookmarkCheck, Trash2, Image as ImageIcon
 } from 'lucide-react'
 import { DashboardSidebar } from '@/components/DashboardSidebar'
 import { createClient } from '@/lib/supabase'
@@ -1311,7 +1311,7 @@ function renderQuestaoContent(text: string, imageDescriptions: string[]) {
       return (
         <div key={i} className="my-3 border border-dashed border-border rounded-xl overflow-hidden bg-bg">
           <div className="flex items-center gap-2 px-3 py-2 border-b border-border/60">
-            <span className="text-text-faint text-sm">🖼</span>
+            <ImageIcon size={13} className="text-text-faint" />
             <span className="text-text-faint text-[10px] font-semibold uppercase tracking-wider">Imagem {idx + 1}</span>
           </div>
           {desc && (

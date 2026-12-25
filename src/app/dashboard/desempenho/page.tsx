@@ -2,7 +2,10 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { TrendingUp, TrendingDown, Lock } from 'lucide-react'
+import {
+  TrendingUp, TrendingDown, Lock, Target, ListChecks, Rocket, Flame, Zap, Layers,
+  FileText, FileQuestion, MessageCircle, Trophy, BookOpen, Clock, Moon, type LucideIcon,
+} from 'lucide-react'
 import { DashboardSidebar } from '@/components/DashboardSidebar'
 import { createClient } from '@/lib/supabase'
 
@@ -148,13 +151,13 @@ function LineChart({ data }: { data: { label: string; valor: number }[] }) {
 
 // ─── Sub-componentes ──────────────────────────────────────────────────────────
 
-function OverviewCard({ label, value, icon, corClasse }: {
-  label: string; value: string; icon: string; corClasse?: string
+function OverviewCard({ label, value, icon: Icone, corClasse }: {
+  label: string; value: string; icon: LucideIcon; corClasse?: string
 }) {
   return (
     <div className="bg-bg-card border border-border rounded-2xl p-5">
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-xl">{icon}</span>
+        <Icone size={18} className="text-brand flex-shrink-0" />
         <p className="text-text-muted text-xs font-medium leading-snug">{label}</p>
       </div>
       <p className={`text-2xl font-bold ${corClasse ?? 'text-text'}`}>{value}</p>
@@ -287,18 +290,18 @@ export default function DesempenhoPage() {
   }, {} as Record<string, number>)
 
   const conquistas = [
-    { id: 'first_quest', emoji: '🎯', titulo: 'Primeira questão',    desc: 'Respondeu a primeira questão',                ok: stats.questoes_total >= 1   },
-    { id: 'q100',        emoji: '💯', titulo: '100 questões',         desc: 'Respondeu 100 questões no total',             ok: stats.questoes_total >= 100  },
-    { id: 'q500',        emoji: '🚀', titulo: '500 questões',         desc: 'Respondeu 500 questões no total',             ok: stats.questoes_total >= 500  },
-    { id: 'streak7',     emoji: '🔥', titulo: '7 dias seguidos',      desc: 'Manteve sequência de 7 dias',                 ok: stats.sequencia_maxima >= 7  },
-    { id: 'streak30',    emoji: '⚡', titulo: '30 dias seguidos',     desc: 'Manteve sequência de 30 dias',                ok: stats.sequencia_maxima >= 30 },
-    { id: 'flashcard',   emoji: '🃏', titulo: 'Primeiro deck',        desc: 'Completou o primeiro deck de flashcards',     ok: stats.flashcards_total >= 1  },
-    { id: 'resumo',      emoji: '📄', titulo: 'Primeiro resumo',      desc: 'Gerou o primeiro resumo com IA',              ok: (tiposCount['resumo']  ?? 0) >= 1 },
-    { id: 'tutora',      emoji: '🤖', titulo: 'IA Tutora',            desc: 'Primeira conversa com a IA Tutora',           ok: (tiposCount['tutora']  ?? 0) >= 1 },
-    { id: 'acc80',       emoji: '🏆', titulo: 'Excelência',           desc: 'Taxa de acerto geral acima de 80%',           ok: taxaAcerto >= 80 && totalTotal >= 20 },
-    { id: 'poly',        emoji: '📚', titulo: 'Generalista',          desc: 'Praticou questões em 5+ matérias',            ok: porMateria.length >= 5       },
-    { id: 'h10',         emoji: '⏰', titulo: '10 horas estudadas',   desc: 'Mais de 10 horas de estudo registradas',      ok: stats.minutos_total >= 600   },
-    { id: 'h24',         emoji: '🌙', titulo: '24 horas estudadas',   desc: 'Mais de 24 horas de estudo registradas',      ok: stats.minutos_total >= 1440  },
+    { id: 'first_quest', icone: Target, titulo: 'Primeira questão',    desc: 'Respondeu a primeira questão',                ok: stats.questoes_total >= 1   },
+    { id: 'q100',        icone: ListChecks, titulo: '100 questões',         desc: 'Respondeu 100 questões no total',             ok: stats.questoes_total >= 100  },
+    { id: 'q500',        icone: Rocket, titulo: '500 questões',         desc: 'Respondeu 500 questões no total',             ok: stats.questoes_total >= 500  },
+    { id: 'streak7',     icone: Flame, titulo: '7 dias seguidos',      desc: 'Manteve sequência de 7 dias',                 ok: stats.sequencia_maxima >= 7  },
+    { id: 'streak30',    icone: Zap, titulo: '30 dias seguidos',     desc: 'Manteve sequência de 30 dias',                ok: stats.sequencia_maxima >= 30 },
+    { id: 'flashcard',   icone: Layers, titulo: 'Primeiro deck',        desc: 'Completou o primeiro deck de flashcards',     ok: stats.flashcards_total >= 1  },
+    { id: 'resumo',      icone: FileText, titulo: 'Primeiro resumo',      desc: 'Gerou o primeiro resumo com IA',              ok: (tiposCount['resumo']  ?? 0) >= 1 },
+    { id: 'tutora',      icone: MessageCircle, titulo: 'IA Tutora',            desc: 'Primeira conversa com a IA Tutora',           ok: (tiposCount['tutora']  ?? 0) >= 1 },
+    { id: 'acc80',       icone: Trophy, titulo: 'Excelência',           desc: 'Taxa de acerto geral acima de 80%',           ok: taxaAcerto >= 80 && totalTotal >= 20 },
+    { id: 'poly',        icone: BookOpen, titulo: 'Generalista',          desc: 'Praticou questões em 5+ matérias',            ok: porMateria.length >= 5       },
+    { id: 'h10',         icone: Clock, titulo: '10 horas estudadas',   desc: 'Mais de 10 horas de estudo registradas',      ok: stats.minutos_total >= 600   },
+    { id: 'h24',         icone: Moon, titulo: '24 horas estudadas',   desc: 'Mais de 24 horas de estudo registradas',      ok: stats.minutos_total >= 1440  },
   ]
 
   const conquistadas = conquistas.filter(c => c.ok).length
@@ -330,12 +333,12 @@ export default function DesempenhoPage() {
           <section>
             <h2 className="text-text font-semibold text-sm uppercase tracking-wider text-text-muted mb-4">Visão geral</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
-              <OverviewCard label="Questões respondidas" value={stats.questoes_total.toLocaleString('pt-BR')} icon="📝" />
-              <OverviewCard label="Taxa de acerto" value={totalTotal > 0 ? `${taxaAcerto}%` : '—'} icon="🎯" corClasse={totalTotal > 0 ? corTexto(taxaAcerto) : 'text-text-faint'} />
-              <OverviewCard label="Horas estudadas" value={`${horasEstudadas}h`} icon="⏱️" />
-              <OverviewCard label="Sequência atual" value={`${stats.sequencia_dias} dia${stats.sequencia_dias !== 1 ? 's' : ''}`} icon="🔥" />
-              <OverviewCard label="Recorde de sequência" value={`${stats.sequencia_maxima ?? 0} dia${(stats.sequencia_maxima ?? 0) !== 1 ? 's' : ''}`} icon="⚡" />
-              <OverviewCard label="Flashcards estudados" value={stats.flashcards_total.toLocaleString('pt-BR')} icon="🃏" />
+              <OverviewCard label="Questões respondidas" value={stats.questoes_total.toLocaleString('pt-BR')} icon={FileQuestion} />
+              <OverviewCard label="Taxa de acerto" value={totalTotal > 0 ? `${taxaAcerto}%` : '—'} icon={Target} corClasse={totalTotal > 0 ? corTexto(taxaAcerto) : 'text-text-faint'} />
+              <OverviewCard label="Horas estudadas" value={`${horasEstudadas}h`} icon={Clock} />
+              <OverviewCard label="Sequência atual" value={`${stats.sequencia_dias} dia${stats.sequencia_dias !== 1 ? 's' : ''}`} icon={Flame} />
+              <OverviewCard label="Recorde de sequência" value={`${stats.sequencia_maxima ?? 0} dia${(stats.sequencia_maxima ?? 0) !== 1 ? 's' : ''}`} icon={Zap} />
+              <OverviewCard label="Flashcards estudados" value={stats.flashcards_total.toLocaleString('pt-BR')} icon={Layers} />
             </div>
           </section>
 
@@ -462,7 +465,7 @@ export default function DesempenhoPage() {
                     <span className="text-text-faint text-xs ml-auto">&lt; 50%</span>
                   </div>
                   {fracos.length === 0 ? (
-                    <p className="text-text-faint text-sm">Nenhuma matéria abaixo de 50%. Continue assim! 🎉</p>
+                    <p className="text-text-faint text-sm">Nenhuma matéria abaixo de 50%. Continue assim!</p>
                   ) : (
                     <ul className="space-y-2.5">
                       {fracos.map(({ mat, p }) => (
@@ -478,7 +481,7 @@ export default function DesempenhoPage() {
             )}
             {maisFraco && maisFraco.t >= 5 && maisFraco.p < 70 && (
               <div className="mt-4 bg-brand-soft border border-brand/20 rounded-2xl p-5">
-                <p className="text-brand font-semibold text-sm mb-2">💡 Sugestão personalizada</p>
+                <p className="text-brand font-semibold text-sm mb-2">Sugestão personalizada</p>
                 <p className="text-text text-sm leading-relaxed">
                   Você está com <strong>{maisFraco.p}%</strong> de aproveitamento em{' '}
                   <strong>{maisFraco.mat}</strong>. Recomendamos revisar os conteúdos com a{' '}
@@ -505,7 +508,7 @@ export default function DesempenhoPage() {
                     c.ok ? 'shadow-sm' : 'opacity-40 grayscale'
                   }`}
                 >
-                  <span className="text-3xl leading-none">{c.emoji}</span>
+                  <c.icone size={26} className="text-brand" />
                   <p className="text-text text-xs font-semibold leading-snug">{c.titulo}</p>
                   {c.ok ? (
                     <span className="text-[10px] bg-green-500/10 text-green-600 dark:text-green-400 px-2 py-0.5 rounded-full font-medium">Conquistado</span>

@@ -673,7 +673,7 @@ export default function PlanoPage() {
               </div>
 
               {!tarefaHoje ? (
-                <p className="text-text-faint text-sm">Sem tarefa agendada para hoje. Aproveite o dia de descanso! 🎉</p>
+                <p className="text-text-faint text-sm">Sem tarefa agendada para hoje. Aproveite o dia de descanso!</p>
               ) : tarefaHoje.concluido && !tarefaHoje.pulado ? (
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 bg-green-500/15 rounded-xl flex items-center justify-center flex-shrink-0">

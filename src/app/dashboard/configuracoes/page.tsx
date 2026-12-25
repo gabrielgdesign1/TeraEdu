@@ -2,13 +2,14 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { useEffect, useRef, useState, useCallback } from "react"
+import { useEffect, useRef, useState, useCallback, type ReactNode } from "react"
 import {
-  Save, LogOut, User, GraduationCap, CreditCard, Camera,
-  Lock, Trash2, AlertTriangle, Check, Crown, Zap,
+  LogOut, User, GraduationCap, CreditCard, Camera,
+  Lock, Trash2, Check, Crown, Zap, Pencil,
 } from "lucide-react"
 import { useProfile } from "@/hooks/useProfile"
 import { DashboardSidebar } from "@/components/DashboardSidebar"
+import { ModalConfirmar } from "@/components/ModalConfirmar"
 import { createClient } from "@/lib/supabase"
 import { useRouter } from "next/navigation"
 
@@ -37,7 +38,8 @@ export default function Configuracoes() {
     <div className="min-h-screen bg-bg flex app-atmosphere">
       <DashboardSidebar />
 
-      <main className="flex-1 min-w-0 ml-0 md:ml-20 px-4 md:px-10 py-6 md:py-10 pb-24 md:pb-10 max-w-3xl">
+      <main className="flex-1 min-w-0 ml-0 md:ml-20 px-4 md:px-10 py-6 md:py-10 pb-24 md:pb-10">
+        <div className="max-w-5xl mx-auto">
         <div className="mb-8">
           <h1 className="text-text text-2xl font-bold tracking-tight mb-1">Configurações</h1>
           <p className="text-text-muted text-sm">Sua conta, seus estudos e sua assinatura.</p>
@@ -77,8 +79,65 @@ export default function Configuracoes() {
             {aba === 'assinatura' && <Assinatura       profile={profile} salvarProfile={salvarProfile} reload={reload} />}
           </>
         )}
+        </div>
       </main>
     </div>
+  )
+}
+
+// ─── Peças compartilhadas ──────────────────────────────────────────────────────
+
+const ERRO_SALVAR = 'Não foi possível salvar. Verifique sua conexão e tente novamente.'
+
+function Rotulo({ children }: { children: ReactNode }) {
+  return <span className="text-text-muted text-xs font-medium uppercase tracking-wider">{children}</span>
+}
+
+/** Botão pequeno que abre a edição; de resto a tela só mostra os dados. */
+function BotaoEditar({ rotulo, onClick }: { rotulo: string; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={rotulo}
+      className="flex-shrink-0 flex items-center gap-1.5 text-text-muted hover:text-brand text-xs font-medium px-2.5 py-1.5 -my-1 rounded-lg hover:bg-bg-hover transition-colors"
+    >
+      <Pencil size={12} /> Editar
+    </button>
+  )
+}
+
+function BotoesEdicao({ salvando, podeSalvar, rotulo, onCancelar }: {
+  salvando: boolean
+  podeSalvar: boolean
+  rotulo: string
+  onCancelar: () => void
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="submit"
+        disabled={salvando || !podeSalvar}
+        className="botao-brand disabled:opacity-50 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors"
+      >
+        {salvando ? 'Salvando...' : rotulo}
+      </button>
+      <button
+        type="button"
+        onClick={onCancelar}
+        disabled={salvando}
+        className="border border-border text-text-muted hover:text-text px-5 py-2.5 rounded-xl text-sm transition-colors"
+      >
+        Cancelar
+      </button>
+    </div>
+  )
+}
+
+function AvisoSalvo({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className="flex items-center gap-1.5 text-green-600 dark:text-green-400 text-xs font-medium">
+      <Check size={13} /> {children}
+    </p>
   )
 }
 
@@ -89,7 +148,10 @@ function MinhaConta({ profile, salvarProfile, router }: {
   salvarProfile: ReturnType<typeof useProfile>['salvarProfile']
   router: ReturnType<typeof useRouter>
 }) {
-  const [nome,      setNome     ] = useState('')
+  // null = só leitura; string = rascunho em edição
+  const [rascunhoNome, setRascunhoNome] = useState<string | null>(null)
+  const [erroNome,  setErroNome ] = useState('')
+  const [fotoNova,  setFotoNova ] = useState<{ file: File; url: string } | null>(null)
   const [email,     setEmail    ] = useState('')
   const [salvando,  setSalvando ] = useState(false)
   const [salvo,     setSalvo    ] = useState(false)
@@ -105,38 +167,60 @@ function MinhaConta({ profile, salvarProfile, router }: {
   const [excluindo,    setExcluindo   ] = useState(false)
 
   useEffect(() => {
-    if (profile) setNome(profile.nome ?? '')
-  }, [profile])
-
-  useEffect(() => {
     const sb = createClient()
     sb.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ''))
   }, [])
 
-  async function salvarNome() {
+  // libera a prévia da foto quando ela é trocada, salva ou cancelada
+  useEffect(() => {
+    if (fotoNova) return () => URL.revokeObjectURL(fotoNova.url)
+  }, [fotoNova])
+
+  const nome = profile?.nome ?? ''
+  const nomeLimpo = rascunhoNome?.trim() ?? ''
+
+  function cancelarNome() {
+    setRascunhoNome(null)
+    setErroNome('')
+  }
+
+  async function salvarNome(e: React.FormEvent) {
+    e.preventDefault()
+    if (!nomeLimpo || nomeLimpo === nome) return
+    setErroNome('')
     setSalvando(true)
-    await salvarProfile({ nome })
+    const ok = await salvarProfile({ nome: nomeLimpo })
     setSalvando(false)
+    if (!ok) { setErroNome(ERRO_SALVAR); return }
+    setRascunhoNome(null)
     setSalvo(true)
     setTimeout(() => setSalvo(false), 2500)
   }
 
-  async function trocarFoto(e: React.ChangeEvent<HTMLInputElement>) {
+  function escolherFoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
-    if (!file || !profile) return
+    e.target.value = ''   // permite escolher o mesmo arquivo de novo depois de cancelar
+    if (!file) return
     if (!file.type.startsWith('image/')) { setErroFoto('Selecione uma imagem.'); return }
     if (file.size > 3 * 1024 * 1024) { setErroFoto('A imagem deve ter até 3MB.'); return }
+    setErroFoto('')
+    setFotoNova({ file, url: URL.createObjectURL(file) })
+  }
 
+  async function salvarFoto() {
+    if (!fotoNova || !profile) return
     setErroFoto('')
     setEnviandoFoto(true)
     try {
       const sb = createClient()
-      const ext = file.name.split('.').pop() ?? 'png'
+      const ext = fotoNova.file.name.split('.').pop() ?? 'png'
       const path = `${profile.id}/avatar.${ext}`
-      const { error: erroUpload } = await sb.storage.from('avatars').upload(path, file, { upsert: true })
+      const { error: erroUpload } = await sb.storage.from('avatars').upload(path, fotoNova.file, { upsert: true })
       if (erroUpload) throw erroUpload
       const { data } = sb.storage.from('avatars').getPublicUrl(path)
-      await salvarProfile({ avatar_url: `${data.publicUrl}?t=${Date.now()}` })
+      const ok = await salvarProfile({ avatar_url: `${data.publicUrl}?t=${Date.now()}` })
+      if (!ok) throw new Error('perfil não atualizado')
+      setFotoNova(null)
     } catch {
       setErroFoto('Erro ao enviar a foto. Tente novamente.')
     }
@@ -182,86 +266,128 @@ function MinhaConta({ profile, salvarProfile, router }: {
     router.push('/login')
   }
 
-  const primeiroNome = nome?.split(' ')[0] ?? null
+  const foto = fotoNova?.url ?? profile?.avatar_url
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
-      {/* Foto + nome */}
-      <section className="bg-bg-card rounded-2xl p-6">
-        <div className="flex items-center gap-2 mb-5">
-          <User size={16} className="text-brand" />
-          <h2 className="text-text font-semibold">Foto de perfil</h2>
-        </div>
-        <div className="flex items-center gap-5">
-          <button
-            onClick={() => fileRef.current?.click()}
-            disabled={enviandoFoto}
-            className="relative w-20 h-20 rounded-full overflow-hidden bg-brand flex items-center justify-center text-white text-2xl font-bold flex-shrink-0 group"
-          >
-            {profile?.avatar_url ? (
-              <Image src={profile.avatar_url} alt="" width={80} height={80} className="w-full h-full object-cover" />
-            ) : (
-              primeiroNome?.[0]?.toUpperCase() ?? '?'
-            )}
-            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              {enviandoFoto
-                ? <div className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                : <Camera size={18} className="text-white" />}
+      {/* Cartão do perfil */}
+      <section className="bg-bg-card rounded-2xl p-6 flex flex-col items-center text-center">
+        <button
+          onClick={() => fileRef.current?.click()}
+          disabled={enviandoFoto}
+          aria-label="Escolher nova foto de perfil"
+          className="relative w-28 h-28 rounded-full overflow-hidden bg-brand flex items-center justify-center text-white text-4xl font-bold group"
+        >
+          {foto ? (
+            <Image src={foto} alt="" width={112} height={112} className="w-full h-full object-cover" />
+          ) : (
+            nome[0]?.toUpperCase() ?? '?'
+          )}
+          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <Camera size={20} className="text-white" />
+          </div>
+        </button>
+        <input ref={fileRef} type="file" accept="image/*" onChange={escolherFoto} className="hidden" />
+
+        <p className="text-text font-bold text-lg leading-tight mt-4 max-w-full break-words">{nome || 'Sem nome'}</p>
+        <p className="text-text-muted text-sm mt-1 max-w-full break-all">{email}</p>
+
+        {fotoNova ? (
+          <div className="mt-4">
+            <p className="text-text-muted text-xs mb-3">Usar esta foto no seu perfil?</p>
+            <div className="flex justify-center gap-2">
+              <button
+                onClick={salvarFoto}
+                disabled={enviandoFoto}
+                className="botao-brand disabled:opacity-60 text-white font-semibold px-4 py-2 rounded-xl text-sm"
+              >
+                {enviandoFoto ? 'Enviando...' : 'Salvar foto'}
+              </button>
+              <button
+                onClick={() => { setFotoNova(null); setErroFoto('') }}
+                disabled={enviandoFoto}
+                className="border border-border text-text-muted hover:text-text px-4 py-2 rounded-xl text-sm transition-colors"
+              >
+                Cancelar
+              </button>
             </div>
-          </button>
-          <div>
+          </div>
+        ) : (
+          <div className="mt-4">
             <button
               onClick={() => fileRef.current?.click()}
-              disabled={enviandoFoto}
-              className="text-brand text-sm font-medium hover:opacity-75 transition-opacity"
+              className="text-text-muted hover:text-brand text-xs font-medium transition-colors"
             >
               Alterar foto
             </button>
-            <p className="text-text-faint text-xs mt-1">JPG, PNG ou GIF. Máximo 3MB.</p>
-            {erroFoto && <p className="text-red-500 text-xs mt-1">{erroFoto}</p>}
+            <p className="text-text-faint text-xs mt-1">JPG, PNG ou GIF, até 3MB</p>
           </div>
-          <input ref={fileRef} type="file" accept="image/*" onChange={trocarFoto} className="hidden" />
-        </div>
+        )}
+        {erroFoto && <p role="alert" className="text-red-500 text-xs mt-2">{erroFoto}</p>}
+
+        <button
+          onClick={async () => { const sb = createClient(); await sb.auth.signOut(); router.push('/login') }}
+          className="w-full mt-6 flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-border text-text-muted hover:text-red-500 hover:border-red-400 text-sm transition-colors"
+        >
+          <LogOut size={14} /> Sair da conta
+        </button>
       </section>
+
+      <div className="lg:col-span-2 flex flex-col gap-6">
 
       {/* Informações pessoais */}
       <section className="bg-bg-card rounded-2xl p-6">
-        <div className="flex items-center gap-2 mb-5">
-          <User size={16} className="text-brand" />
-          <h2 className="text-text font-semibold">Informações pessoais</h2>
+        <div className="flex items-center justify-between gap-2 mb-5">
+          <div className="flex items-center gap-2">
+            <User size={16} className="text-brand" />
+            <h2 className="text-text font-semibold">Informações pessoais</h2>
+          </div>
+          {salvo && <AvisoSalvo>Nome salvo</AvisoSalvo>}
+          {rascunhoNome === null && !salvo && (
+            <BotaoEditar rotulo="Editar nome" onClick={() => setRascunhoNome(nome)} />
+          )}
         </div>
-        <div className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-text-muted text-xs font-medium uppercase tracking-wider">Nome completo</span>
-            <input
-              value={nome}
-              onChange={e => setNome(e.target.value)}
-              placeholder="Seu nome"
-              className="bg-bg border border-border rounded-xl px-4 py-2.5 text-text text-sm placeholder:text-text-faint focus:outline-none focus:border-brand transition-colors"
-            />
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-text-muted text-xs font-medium uppercase tracking-wider">E-mail</span>
-            <input
-              value={email}
-              readOnly
-              className="bg-bg-hover border border-border rounded-xl px-4 py-2.5 text-text-muted text-sm cursor-not-allowed"
-            />
-          </label>
-          <button
-            onClick={salvarNome}
-            disabled={salvando}
-            className="self-start flex items-center gap-2 botao-brand disabled:opacity-60 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors"
+
+        {rascunhoNome === null ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="flex flex-col gap-1.5 min-w-0">
+              <Rotulo>Nome completo</Rotulo>
+              <p className="text-text text-sm break-words">{nome || 'Não informado'}</p>
+            </div>
+            <div className="flex flex-col gap-1.5 min-w-0">
+              <Rotulo>E-mail</Rotulo>
+              <p className="text-text text-sm break-all">{email}</p>
+            </div>
+          </div>
+        ) : (
+          <form
+            onSubmit={salvarNome}
+            onKeyDown={e => { if (e.key === 'Escape' && !salvando) cancelarNome() }}
+            className="flex flex-col gap-4"
           >
-            {salvando
-              ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Salvando...</>
-              : salvo
-              ? <><Check size={14} /> Salvo!</>
-              : <><Save size={14} /> Salvar nome</>
-            }
-          </button>
-        </div>
+            <label className="flex flex-col gap-1.5">
+              <Rotulo>Nome completo</Rotulo>
+              <input
+                autoFocus
+                value={rascunhoNome}
+                onChange={e => setRascunhoNome(e.target.value)}
+                disabled={salvando}
+                maxLength={100}
+                autoComplete="name"
+                placeholder="Seu nome"
+                className="bg-bg border border-border rounded-xl px-4 py-2.5 text-text text-sm placeholder:text-text-faint focus:outline-none focus:border-brand transition-colors"
+              />
+            </label>
+            {erroNome && <p role="alert" className="text-red-500 text-sm">{erroNome}</p>}
+            <BotoesEdicao
+              salvando={salvando}
+              podeSalvar={nomeLimpo !== '' && nomeLimpo !== nome}
+              rotulo="Salvar nome"
+              onCancelar={cancelarNome}
+            />
+          </form>
+        )}
       </section>
 
       {/* Alterar senha — fluxo seguro por e-mail */}
@@ -270,7 +396,7 @@ function MinhaConta({ profile, salvarProfile, router }: {
           <Lock size={16} className="text-brand" />
           <h2 className="text-text font-semibold">Senha e segurança</h2>
         </div>
-        <p className="text-text-muted text-sm mb-5 max-w-md">
+        <p className="text-text-muted text-sm mb-5">
           Por segurança, a troca de senha é feita por e-mail. Enviaremos um link seguro para{' '}
           {email ? <span className="text-text font-medium">{email}</span> : 'o seu endereço'}; abra o link
           e defina a nova senha. Ninguém consegue alterar sua senha sem acesso ao seu e-mail.
@@ -310,46 +436,20 @@ function MinhaConta({ profile, salvarProfile, router }: {
         </button>
       </section>
 
-      {/* Modal de confirmação */}
-      {showExcluir && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-bg-card border border-border rounded-2xl p-8 max-w-sm w-full">
-            <div className="w-11 h-11 bg-red-500/10 rounded-2xl flex items-center justify-center mb-4">
-              <AlertTriangle size={20} className="text-red-500" />
-            </div>
-            <h3 className="text-text font-bold text-lg mb-2">Excluir conta permanentemente?</h3>
-            <p className="text-text-muted text-sm mb-6">
-              Todos os seus dados serão apagados e você será desconectado. Essa ação não pode ser desfeita.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowExcluir(false)}
-                disabled={excluindo}
-                className="flex-1 border border-border text-text-muted hover:text-text py-2.5 rounded-xl text-sm transition-colors"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={excluirConta}
-                disabled={excluindo}
-                className="flex-1 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white py-2.5 rounded-xl text-sm font-medium transition-colors"
-              >
-                {excluindo ? 'Excluindo...' : 'Excluir'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Sair */}
-      <div>
-        <button
-          onClick={async () => { const sb = createClient(); await sb.auth.signOut(); router.push('/login') }}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border text-text-muted hover:text-red-500 hover:border-red-400 text-sm transition-colors"
-        >
-          <LogOut size={14} /> Sair da conta
-        </button>
       </div>
+
+      {showExcluir && (
+        <ModalConfirmar
+          titulo="Excluir conta permanentemente?"
+          cancelar="Cancelar"
+          confirmar="Excluir"
+          ocupado={excluindo}
+          onCancelar={() => setShowExcluir(false)}
+          onConfirmar={excluirConta}
+        >
+          Todos os seus dados serão apagados e você será desconectado. Essa ação não pode ser desfeita.
+        </ModalConfirmar>
+      )}
     </div>
   )
 }
@@ -360,133 +460,164 @@ function MeusEstudos({ profile, salvarProfile }: {
   profile: ReturnType<typeof useProfile>['profile']
   salvarProfile: ReturnType<typeof useProfile>['salvarProfile']
 }) {
+  const [editando,   setEditando  ] = useState(false)
   const [vestibular, setVestibular] = useState('')
   const [ano,        setAno       ] = useState('')
   const [materias,   setMaterias  ] = useState<string[]>([])
   const [salvando,   setSalvando  ] = useState(false)
   const [salvo,      setSalvo     ] = useState(false)
+  const [erro,       setErro      ] = useState('')
 
-  useEffect(() => {
-    if (profile) {
-      setVestibular(profile.vestibular_principal ?? '')
-      setAno(profile.ano_prova ?? '')
-      setMaterias(profile.materias_prioritarias ?? [])
-    }
-  }, [profile])
+  const materiasSalvas = profile?.materias_prioritarias ?? []
+
+  function editar() {
+    setVestibular(profile?.vestibular_principal ?? '')
+    setAno(profile?.ano_prova ?? '')
+    setMaterias(materiasSalvas)
+    setErro('')
+    setSalvo(false)
+    setEditando(true)
+  }
 
   function toggleMateria(m: string) {
     setMaterias(prev => prev.includes(m) ? prev.filter(x => x !== m) : [...prev, m])
   }
 
-  async function salvar() {
+  async function salvar(e: React.FormEvent) {
+    e.preventDefault()
+    setErro('')
     setSalvando(true)
-    await salvarProfile({
-      vestibular_principal: vestibular,
+    const ok = await salvarProfile({
+      vestibular_principal: vestibular.trim(),
       ano_prova: ano,
       materias_prioritarias: materias,
     })
     setSalvando(false)
+    if (!ok) { setErro(ERRO_SALVAR); return }
+    setEditando(false)
     setSalvo(true)
     setTimeout(() => setSalvo(false), 2500)
   }
 
+  const mudou =
+    vestibular.trim() !== (profile?.vestibular_principal ?? '') ||
+    ano !== (profile?.ano_prova ?? '') ||
+    [...materias].sort().join() !== [...materiasSalvas].sort().join()
+
+  const chip = (ligado: boolean) =>
+    `flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
+      ligado
+        ? 'botao-brand border-brand'
+        : 'border-border text-text-muted hover:border-brand hover:text-text'
+    }`
+
   return (
-    <div className="flex flex-col gap-6">
-      <section className="bg-bg-card rounded-2xl p-6">
-        <div className="flex items-center gap-2 mb-5">
+    <section className="bg-bg-card rounded-2xl p-6">
+      <div className="flex items-center justify-between gap-2 mb-6">
+        <div className="flex items-center gap-2">
           <GraduationCap size={16} className="text-brand" />
-          <h2 className="text-text font-semibold">Vestibular principal</h2>
+          <h2 className="text-text font-semibold">{editando ? 'Editar meus estudos' : 'Meus estudos'}</h2>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {VESTIBULARES.map(v => (
-            <button
-              key={v}
-              onClick={() => setVestibular(vestibular === v ? '' : v)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
-                vestibular === v
-                  ? 'botao-brand border-brand'
-                  : 'border-border text-text-muted hover:border-brand hover:text-text'
-              }`}
-            >
-              {v}
-            </button>
-          ))}
+        {salvo && <AvisoSalvo>Alterações salvas</AvisoSalvo>}
+        {!editando && !salvo && <BotaoEditar rotulo="Editar meus estudos" onClick={editar} />}
+      </div>
+
+      {!editando ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-7">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <Rotulo>Vestibular principal</Rotulo>
+            <p className="text-text text-2xl font-bold tracking-tight break-words">{profile?.vestibular_principal || '—'}</p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Rotulo>Ano previsto da prova</Rotulo>
+            <p className="text-text text-2xl font-bold tracking-tight">{profile?.ano_prova || '—'}</p>
+          </div>
+          <div className="sm:col-span-2 flex flex-col gap-2.5 border-t border-border pt-6">
+            <Rotulo>Matérias prioritárias</Rotulo>
+            {materiasSalvas.length > 0 ? (
+              <ul className="flex flex-wrap gap-2">
+                {materiasSalvas.map(m => (
+                  <li key={m} className="bg-bg-hover text-text text-sm px-3 py-1.5 rounded-lg">{m}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-text-muted text-sm">Nenhuma matéria escolhida.</p>
+            )}
+          </div>
         </div>
-        {!VESTIBULARES.includes(vestibular) && (
-          <input
-            value={vestibular}
-            onChange={e => setVestibular(e.target.value)}
-            placeholder="Ou escreva outro vestibular..."
-            className="mt-3 w-full max-w-sm bg-bg border border-border rounded-xl px-4 py-2.5 text-text text-sm placeholder:text-text-faint focus:outline-none focus:border-brand transition-colors"
+      ) : (
+        <form onSubmit={salvar} className="flex flex-col gap-7">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
+            <fieldset disabled={salvando} className="min-w-0">
+              <legend className="mb-3"><Rotulo>Vestibular principal</Rotulo></legend>
+              <div className="flex flex-wrap gap-2">
+                {VESTIBULARES.map(v => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={vestibular === v}
+                    onClick={() => setVestibular(vestibular === v ? '' : v)}
+                    className={chip(vestibular === v)}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+              {!VESTIBULARES.includes(vestibular) && (
+                <input
+                  value={vestibular}
+                  onChange={e => setVestibular(e.target.value)}
+                  maxLength={60}
+                  aria-label="Outro vestibular"
+                  placeholder="Ou escreva outro vestibular..."
+                  className="mt-3 w-full bg-bg border border-border rounded-xl px-4 py-2.5 text-text text-sm placeholder:text-text-faint focus:outline-none focus:border-brand transition-colors"
+                />
+              )}
+            </fieldset>
+
+            <fieldset disabled={salvando} className="min-w-0">
+              <legend className="mb-3"><Rotulo>Ano previsto da prova</Rotulo></legend>
+              <div className="flex flex-wrap gap-2">
+                {ANOS_PROVA.map(a => (
+                  <button
+                    key={a}
+                    type="button"
+                    aria-pressed={ano === a}
+                    onClick={() => setAno(ano === a ? '' : a)}
+                    className={chip(ano === a)}
+                  >
+                    {a}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+
+          <fieldset disabled={salvando} className="min-w-0">
+            <legend className="mb-3"><Rotulo>Matérias prioritárias</Rotulo></legend>
+            <div className="flex flex-wrap gap-2">
+              {MATERIAS.map(m => {
+                const on = materias.includes(m)
+                return (
+                  <button key={m} type="button" aria-pressed={on} onClick={() => toggleMateria(m)} className={chip(on)}>
+                    {on && <Check size={12} />}
+                    {m}
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+
+          {erro && <p role="alert" className="text-red-500 text-sm">{erro}</p>}
+          <BotoesEdicao
+            salvando={salvando}
+            podeSalvar={mudou}
+            rotulo="Salvar alterações"
+            onCancelar={() => setEditando(false)}
           />
-        )}
-        {!VESTIBULARES.includes(vestibular) && vestibular && (
-          <p className="text-brand text-xs mt-2">Personalizado: {vestibular}</p>
-        )}
-      </section>
-
-      <section className="bg-bg-card rounded-2xl p-6">
-        <div className="flex items-center gap-2 mb-5">
-          <GraduationCap size={16} className="text-brand" />
-          <h2 className="text-text font-semibold">Ano previsto da prova</h2>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {ANOS_PROVA.map(a => (
-            <button
-              key={a}
-              onClick={() => setAno(ano === a ? '' : a)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
-                ano === a
-                  ? 'botao-brand border-brand'
-                  : 'border-border text-text-muted hover:border-brand hover:text-text'
-              }`}
-            >
-              {a}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-bg-card rounded-2xl p-6">
-        <div className="flex items-center gap-2 mb-1">
-          <GraduationCap size={16} className="text-brand" />
-          <h2 className="text-text font-semibold">Matérias prioritárias</h2>
-        </div>
-        <p className="text-text-faint text-xs mb-4">Selecione as matérias em que quer focar mais.</p>
-        <div className="flex flex-wrap gap-2">
-          {MATERIAS.map(m => {
-            const on = materias.includes(m)
-            return (
-              <button
-                key={m}
-                onClick={() => toggleMateria(m)}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${
-                  on
-                    ? 'botao-brand border-brand'
-                    : 'border-border text-text-muted hover:border-brand hover:text-text'
-                }`}
-              >
-                {on && <Check size={12} />}
-                {m}
-              </button>
-            )
-          })}
-        </div>
-      </section>
-
-      <button
-        onClick={salvar}
-        disabled={salvando}
-        className="self-start flex items-center gap-2 botao-brand disabled:opacity-60 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition-colors"
-      >
-        {salvando
-          ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Salvando...</>
-          : salvo
-          ? <><Check size={14} /> Salvo!</>
-          : <><Save size={14} /> Salvar alterações</>
-        }
-      </button>
-    </div>
+        </form>
+      )}
+    </section>
   )
 }
 
@@ -499,6 +630,8 @@ function Assinatura({ profile, salvarProfile, reload }: {
 }) {
   const [creditos,    setCreditos   ] = useState<{ saldo: number; totais: number } | null>(null)
   const [showCancelar,setShowCancelar] = useState(false)
+  const [cancelando,  setCancelando ] = useState(false)
+  const [erroCancelar,setErroCancelar] = useState('')
 
   const carregarUso = useCallback(async () => {
     if (!profile) return
@@ -523,7 +656,11 @@ function Assinatura({ profile, salvarProfile, reload }: {
     : Math.min(100, Math.round(((creditos.totais - creditos.saldo) / creditos.totais) * 100))
 
   async function cancelarAssinatura() {
-    await salvarProfile({ plano: 'gratuito' })
+    setErroCancelar('')
+    setCancelando(true)
+    const ok = await salvarProfile({ plano: 'gratuito' })
+    setCancelando(false)
+    if (!ok) { setErroCancelar('Não foi possível cancelar. Tente novamente.'); return }
     setShowCancelar(false)
     reload()
   }
@@ -531,46 +668,46 @@ function Assinatura({ profile, salvarProfile, reload }: {
   const PlanoIcon = planoAtual.id === 'premium' ? Crown : planoAtual.id === 'plus' ? Zap : CreditCard
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
       {/* Plano atual */}
       <section className="bg-bg-card rounded-2xl p-6">
-        <div className="flex items-center gap-2 mb-5">
-          <CreditCard size={16} className="text-brand" />
-          <h2 className="text-text font-semibold">Plano atual</h2>
-        </div>
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-brand-soft rounded-2xl flex items-center justify-center flex-shrink-0">
-              <PlanoIcon size={20} className="text-brand" />
-            </div>
-            <div>
-              <p className="text-text font-bold text-lg leading-tight">{planoAtual.nome}</p>
-              <p className="text-text-muted text-sm">{planoAtual.preco === 'R$ 0' ? 'Gratuito' : planoAtual.preco}</p>
-            </div>
+        <div className="flex items-center justify-between gap-2 mb-5">
+          <div className="flex items-center gap-2">
+            <CreditCard size={16} className="text-brand" />
+            <h2 className="text-text font-semibold">Plano atual</h2>
           </div>
-          <div className="flex gap-2">
-            <Link
-              href="/dashboard/planos"
-              className="botao-brand text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors"
-            >
-              Ver planos
-            </Link>
-            {planoAtual.id !== 'gratuito' && (
-              <button
-                onClick={() => setShowCancelar(true)}
-                className="border border-border text-text-muted hover:text-red-500 hover:border-red-400 px-5 py-2.5 rounded-xl text-sm transition-colors"
-              >
-                Cancelar assinatura
-              </button>
-            )}
+          <Link
+            href="/dashboard/planos"
+            className="text-text-muted hover:text-brand text-xs font-medium px-2.5 py-1.5 -my-1 rounded-lg hover:bg-bg-hover transition-colors"
+          >
+            Ver planos
+          </Link>
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 bg-brand-soft rounded-2xl flex items-center justify-center flex-shrink-0">
+            <PlanoIcon size={20} className="text-brand" />
+          </div>
+          <div>
+            <p className="text-text font-bold text-lg leading-tight">{planoAtual.nome}</p>
+            <p className="text-text-muted text-sm">
+              {planoAtual.id === 'gratuito' ? planoAtual.desc : `${planoAtual.preco} · ${planoAtual.desc}`}
+            </p>
           </div>
         </div>
+        {planoAtual.id !== 'gratuito' && (
+          <button
+            onClick={() => { setErroCancelar(''); setShowCancelar(true) }}
+            className="mt-5 text-text-muted hover:text-red-500 text-xs transition-colors"
+          >
+            Cancelar assinatura
+          </button>
+        )}
       </section>
 
       {/* Uso do mês */}
       <section className="bg-bg-card rounded-2xl p-6">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between flex-wrap gap-x-4 gap-y-1 mb-4">
           <h2 className="text-text font-semibold">Uso de IA este mês</h2>
           <span className="text-text-muted text-sm tabular-nums">
             {usados === null ? '—' : usados.toLocaleString('pt-BR')} / {creditos ? creditos.totais.toLocaleString('pt-BR') : '—'} créditos
@@ -589,24 +726,18 @@ function Assinatura({ profile, salvarProfile, reload }: {
         </p>
       </section>
 
-      {/* Modal cancelar */}
       {showCancelar && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-bg-card border border-border rounded-2xl p-8 max-w-sm w-full">
-            <h3 className="text-text font-bold text-lg mb-2">Cancelar assinatura?</h3>
-            <p className="text-text-muted text-sm mb-6">
-              Você voltará para o plano Gratuito imediatamente e perderá os benefícios do plano {planoAtual.nome}.
-            </p>
-            <div className="flex gap-3">
-              <button onClick={() => setShowCancelar(false)} className="flex-1 border border-border text-text-muted hover:text-text py-2.5 rounded-xl text-sm transition-colors">
-                Manter plano
-              </button>
-              <button onClick={cancelarAssinatura} className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2.5 rounded-xl text-sm font-medium transition-colors">
-                Cancelar assinatura
-              </button>
-            </div>
-          </div>
-        </div>
+        <ModalConfirmar
+          titulo="Cancelar assinatura?"
+          cancelar="Manter plano"
+          confirmar="Cancelar assinatura"
+          ocupado={cancelando}
+          erro={erroCancelar}
+          onCancelar={() => setShowCancelar(false)}
+          onConfirmar={cancelarAssinatura}
+        >
+          Você voltará para o plano Gratuito imediatamente e perderá os benefícios do plano {planoAtual.nome}.
+        </ModalConfirmar>
       )}
     </div>
   )

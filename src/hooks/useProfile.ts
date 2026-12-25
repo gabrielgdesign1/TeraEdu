@@ -53,8 +53,9 @@ export function useProfile() {
 
   useEffect(() => { load() }, [load])
 
-  async function salvarProfile(campos: Partial<Omit<UserProfile, 'id'>>) {
-    if (!profile) return
+  /** Devolve false quando o banco não gravou, para a tela não dizer "Salvo!" à toa. */
+  async function salvarProfile(campos: Partial<Omit<UserProfile, 'id'>>): Promise<boolean> {
+    if (!profile) return false
     const supabase = createClient()
     const { data } = await supabase
       .from('user_profiles')
@@ -62,7 +63,9 @@ export function useProfile() {
       .eq('id', profile.id)
       .select()
       .single()
-    if (data) setProfile(data as UserProfile)
+    if (!data) return false
+    setProfile(data as UserProfile)
+    return true
   }
 
   return { profile, loading, salvarProfile, reload: load }
