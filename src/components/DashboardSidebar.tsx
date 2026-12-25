@@ -3,15 +3,17 @@
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { motion } from 'framer-motion'
 import {
   Home, FileQuestion, Layers, FileText, MessageCircle,
   BarChart3, Calendar, GraduationCap, Settings, Sun, Moon, Sparkles, LucideIcon,
-  Menu, X,
+  Menu, X, Crown, LogOut, ChevronUp,
 } from 'lucide-react'
 import { useProfile } from '@/hooks/useProfile'
+import { createClient } from '@/lib/supabase'
+import { ConfiguracoesModal } from '@/components/ConfiguracoesModal'
 
 /* Itens de acesso rápido na barra inferior mobile (os mais usados no dia a dia) */
 const MOBILE_QUICK_ITEMS = [
@@ -98,39 +100,68 @@ function NavItem({
   )
 }
 
+const ITEM_MENU_CONTA = 'w-full flex items-center gap-3 h-10 px-3 rounded-lg text-sm font-medium text-text hover:bg-bg-hover transition-colors'
+
 export function DashboardSidebar() {
-  const [expanded, setExpanded] = useState(false)
+  const [comMouse, setComMouse] = useState(false)
+  const [menuConta, setMenuConta] = useState(false)
+  const [configAberta, setConfigAberta] = useState(false)
   const [mounted, setMounted] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)
   const pathname = usePathname()
   const { theme, resolvedTheme, setTheme } = useTheme()
-  const { profile } = useProfile()
+  const { profile, loading, salvarProfile } = useProfile()
+  const router = useRouter()
+  const expanded = comMouse || menuConta   // não recolhe com o menu da conta aberto
 
   useEffect(() => setMounted(true), [])
-  useEffect(() => setMenuAberto(false), [pathname])
+  useEffect(() => { setMenuAberto(false); setMenuConta(false) }, [pathname])
+  // /dashboard/configuracoes (link antigo) redireciona para cá com este parâmetro
   useEffect(() => {
-    document.body.style.overflow = menuAberto ? 'hidden' : ''
+    if (!new URLSearchParams(window.location.search).has('configuracoes')) return
+    setConfigAberta(true)
+    window.history.replaceState(null, '', window.location.pathname)
+  }, [])
+  useEffect(() => {
+    if (!menuConta) return
+    const aoTeclar = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuConta(false) }
+    window.addEventListener('keydown', aoTeclar)
+    return () => window.removeEventListener('keydown', aoTeclar)
+  }, [menuConta])
+  useEffect(() => {
+    document.body.style.overflow = menuAberto || configAberta ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
-  }, [menuAberto])
+  }, [menuAberto, configAberta])
 
   const isDark = mounted && resolvedTheme === 'dark'
 
   const isActive = (href: string) =>
     href === '/dashboard' ? pathname === '/dashboard' : (pathname === href || pathname.startsWith(href + '/'))
 
+  function abrirConfiguracoes() {
+    setMenuConta(false)
+    setMenuAberto(false)
+    setConfigAberta(true)
+  }
+
+  async function sair() {
+    await createClient().auth.signOut()
+    router.push('/login')
+  }
+
   const primeiroNome = profile?.nome?.split(' ')[0] ?? null
 
   return (
     <>
-    {/* ══════════ Desktop: sidebar lateral (inalterada) ══════════ */}
+    {/* ══════════ Desktop: sidebar lateral ══════════ */}
     <aside
       className="motion-safe-ui hidden md:flex fixed left-3 top-3 bottom-3 z-50 flex-col overflow-hidden"
       style={{
         width: expanded ? EXPANDED : COLLAPSED,
         transition: 'width 300ms cubic-bezier(0.4, 0, 0.2, 1)',
       }}
-      onMouseEnter={() => setExpanded(true)}
-      onMouseLeave={() => setExpanded(false)}
+      onMouseEnter={() => setComMouse(true)}
+      onMouseLeave={() => setComMouse(false)}
     >
       {/* ── Fundo ──
           Sem backdrop-filter de propósito (aqui e nas barras do mobile): com o fundo já
@@ -197,23 +228,12 @@ export function DashboardSidebar() {
             <SideLabel expanded={expanded} className="text-sm font-medium">Fazer upgrade</SideLabel>
           </Link>
 
-          {/* Theme toggle */}
+          {/* User — abre o menu da conta */}
           <button
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            title={isDark ? 'Modo claro' : 'Modo escuro'}
-            className="relative flex items-center h-11 rounded-xl transition-colors overflow-hidden w-full text-text-muted hover:text-text hover:bg-bg-hover"
-          >
-            <IconSlot>{isDark ? <Sun size={17} /> : <Moon size={17} />}</IconSlot>
-            <SideLabel expanded={expanded} className="text-sm font-medium">
-              {isDark ? 'Modo claro' : 'Modo escuro'}
-            </SideLabel>
-          </button>
-
-          {/* User */}
-          <Link
-            href="/dashboard/configuracoes"
-            title="Configurações"
-            className="relative flex items-center h-12 rounded-xl hover:bg-bg-hover transition-colors overflow-hidden w-full"
+            onClick={() => setMenuConta(true)}
+            aria-expanded={menuConta}
+            aria-label="Abrir menu da conta"
+            className={`relative flex items-center h-12 rounded-xl hover:bg-bg-hover transition-colors overflow-hidden w-full text-left ${menuConta ? 'bg-bg-hover' : ''}`}
           >
             <IconSlot>
               <span className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold overflow-hidden bg-brand">
@@ -235,18 +255,49 @@ export function DashboardSidebar() {
                   <span className="text-text-faint text-[10px] truncate block">{profile.universidade}</span>
                 )}
               </span>
-              <Settings size={12} className="text-text-faint flex-shrink-0 ml-2" />
+              <ChevronUp size={14} className={`text-text-faint flex-shrink-0 ml-2 transition-transform duration-200 ${menuConta ? 'rotate-180' : ''}`} />
             </span>
-          </Link>
+          </button>
         </div>
       </div>
     </aside>
+
+    {/* Menu da conta — fora do <aside>, que corta o que passa da borda */}
+    {menuConta && (
+      <div className="hidden md:block">
+        <div className="fixed inset-0 z-[55]" onClick={() => setMenuConta(false)} />
+        <div className="fixed left-5 bottom-[84px] z-[56] w-52 p-1.5 rounded-xl bg-bg-card border border-border shadow-[0_12px_40px_rgba(0,0,0,0.3)] transition-[opacity,translate] duration-150 starting:opacity-0 starting:translate-y-2">
+          <button autoFocus onClick={abrirConfiguracoes} className={ITEM_MENU_CONTA}>
+            <Settings size={16} /> Configurações
+          </button>
+          <Link href="/dashboard/planos" onClick={() => setMenuConta(false)} className={ITEM_MENU_CONTA}>
+            <Crown size={16} /> Preços
+          </Link>
+          <button onClick={() => setTheme(isDark ? 'light' : 'dark')} className={ITEM_MENU_CONTA}>
+            {isDark ? <Sun size={16} /> : <Moon size={16} />} {isDark ? 'Modo claro' : 'Modo escuro'}
+          </button>
+          <div className="my-1.5 h-px bg-border" />
+          <button onClick={sair} className={ITEM_MENU_CONTA}>
+            <LogOut size={16} /> Sair da conta
+          </button>
+        </div>
+      </div>
+    )}
+
+    {configAberta && (
+      <ConfiguracoesModal
+        profile={profile}
+        loading={loading}
+        salvarProfile={salvarProfile}
+        onFechar={() => setConfigAberta(false)}
+      />
+    )}
 
     {/* ══════════ Mobile: barra inferior + menu completo ══════════ */}
     <nav
       className="md:hidden fixed left-3 right-3 z-50 flex items-stretch justify-around gap-1 p-1.5 rounded-[28px] border border-border/60 shadow-[0_8px_30px_rgba(0,0,0,0.18)]"
       style={{
-        bottom: 'calc(env(safe-area-inset-bottom) + 12px)',
+        bottom: 'calc(env(safe-area-inset-bottom) + 28px)',
         background: isDark ? 'rgba(26,29,39,0.97)' : 'rgba(255,255,255,0.97)',
       }}
     >
@@ -336,7 +387,7 @@ export function DashboardSidebar() {
               <span className="text-sm font-medium">{isDark ? 'Modo claro' : 'Modo escuro'}</span>
             </button>
 
-            <Link href="/dashboard/configuracoes" className="flex items-center gap-3 h-14 px-3 rounded-xl hover:bg-bg-hover">
+            <button onClick={abrirConfiguracoes} className="text-left flex items-center gap-3 h-14 px-3 rounded-xl hover:bg-bg-hover">
               <span className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold overflow-hidden bg-brand flex-shrink-0">
                 {profile?.avatar_url ? (
                   <Image src={profile.avatar_url} alt="" width={36} height={36} className="w-full h-full object-cover" />
@@ -351,7 +402,7 @@ export function DashboardSidebar() {
                 )}
               </span>
               <Settings size={14} className="text-text-faint flex-shrink-0" />
-            </Link>
+            </button>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Check, X, Sparkles } from 'lucide-react'
 import { DashboardSidebar } from '@/components/DashboardSidebar'
+import { ModalConfirmar } from '@/components/ModalConfirmar'
 import { useProfile } from '@/hooks/useProfile'
 import { PLANOS, type PlanoId } from '@/lib/planos'
 
@@ -15,36 +16,44 @@ export default function PlanosPage() {
   const [anual, setAnual] = useState(false)
   const [assinando, setAssinando] = useState<PlanoId | null>(null)
   const [aviso, setAviso] = useState('')
+  const [confirmarGratuito, setConfirmarGratuito] = useState(false)
 
-  async function escolherPlano(id: PlanoId) {
-    if (id === profile?.plano) return
-    // plano pago sÃ³ via pagamento confirmado (o banco recusa a troca feita pelo prÃ³prio usuÃ¡rio)
+  function escolherPlano(id: PlanoId) {
+    if (!profile || id === profile.plano) return
+    // plano pago só via pagamento confirmado (o banco recusa a troca feita pelo próprio usuário)
     if (id !== 'gratuito') {
-      setAviso('O pagamento online ainda nÃ£o estÃ¡ disponÃ­vel. Em breve vocÃª poderÃ¡ assinar por aqui.')
+      setAviso('O pagamento online ainda não está disponível. Em breve você poderá assinar por aqui.')
       return
     }
-    setAssinando(id)
-    await salvarProfile({ plano: id })
+    setAviso('')
+    setConfirmarGratuito(true)
+  }
+
+  async function voltarParaGratuito() {
+    setAssinando('gratuito')
+    const ok = await salvarProfile({ plano: 'gratuito' })
     setAssinando(null)
+    setConfirmarGratuito(false)
+    if (!ok) setAviso('Não foi possível trocar de plano. Tente novamente.')
   }
 
   return (
     <div className="min-h-screen bg-bg flex app-atmosphere">
       <DashboardSidebar />
 
-      <main className="flex-1 min-w-0 ml-0 md:ml-20 px-4 md:px-10 py-8 md:py-16 pb-24 md:pb-16">
+      <main className="flex-1 min-w-0 ml-0 md:ml-20 px-4 md:px-10 py-8 md:py-16 pb-32 md:pb-16">
         <div className="max-w-5xl mx-auto">
 
-          {/* CabeÃ§alho */}
+          {/* Cabeçalho */}
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-2 border border-border rounded-full px-4 py-1.5 mb-5 bg-bg-card">
               <Sparkles size={12} className="text-brand" />
               <span className="text-text-muted text-xs tracking-widest uppercase">Fazer upgrade</span>
             </div>
             <h1 className="text-text text-4xl lg:text-5xl font-black tracking-tight leading-[1.05] mb-4">
-              PreÃ§os simples para<br className="hidden sm:block" /> quem quer estudar sem limites.
+              Preços simples para<br className="hidden sm:block" /> quem quer estudar sem limites.
             </h1>
-            <p className="text-text-muted text-base">Comece grÃ¡tis. Evolua quando fizer sentido. Sem surpresas.</p>
+            <p className="text-text-muted text-base">Comece grátis. Evolua quando fizer sentido. Sem surpresas.</p>
           </div>
 
           {/* Toggle mensal/anual */}
@@ -66,7 +75,7 @@ export default function PlanosPage() {
               >
                 Anual
                 <span className="text-[10px] bg-green-500/15 text-green-600 dark:text-green-400 px-2 py-0.5 rounded-full font-semibold">
-                  Economize atÃ© 17%
+                  Economize até 17%
                 </span>
               </button>
             </div>
@@ -83,7 +92,7 @@ export default function PlanosPage() {
             {PLANOS.map(p => {
               const ehAtual = profile?.plano === p.id
               const preco = anual ? p.precoAnual : p.precoMensal
-              const periodo = p.precoMensal === 0 ? 'para sempre' : anual ? '/ano' : '/mÃªs'
+              const periodo = p.precoMensal === 0 ? 'para sempre' : anual ? '/ano' : '/mês'
 
               return (
                 <div
@@ -100,10 +109,7 @@ export default function PlanosPage() {
                     </span>
                   )}
 
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xl leading-none">{p.emoji}</span>
-                    <h3 className="text-text font-bold text-lg">{p.nome}</h3>
-                  </div>
+                  <h3 className="text-text font-bold text-lg mb-1">{p.nome}</h3>
                   <p className="text-text-faint text-xs mb-5 leading-relaxed min-h-[2.2em]">{p.tagline}</p>
 
                   <div className="mb-2">
@@ -112,7 +118,7 @@ export default function PlanosPage() {
                   </div>
                   {anual && p.economiaAnual && (
                     <p className="text-green-600 dark:text-green-400 text-xs font-semibold mb-5">
-                      Equivale a {fmtPreco(p.precoMensalNoAnual)}/mÃªs Â· economize {p.economiaAnual}%
+                      Equivale a {fmtPreco(p.precoMensalNoAnual)}/mês · economize {p.economiaAnual}%
                     </p>
                   )}
                   {(!anual || !p.economiaAnual) && <div className="mb-5" />}
@@ -150,6 +156,19 @@ export default function PlanosPage() {
             })}
           </div>
         </div>
+
+        {confirmarGratuito && (
+          <ModalConfirmar
+            titulo="Voltar para o plano Gratuito?"
+            cancelar="Manter plano"
+            confirmar="Voltar ao Gratuito"
+            ocupado={assinando !== null}
+            onCancelar={() => setConfirmarGratuito(false)}
+            onConfirmar={voltarParaGratuito}
+          >
+            A troca vale na hora e você perde os benefícios do plano {PLANOS.find(p => p.id === profile?.plano)?.nome}.
+          </ModalConfirmar>
+        )}
       </main>
     </div>
   )

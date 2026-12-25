@@ -332,7 +332,7 @@ export default function PlanoPage() {
     return (
       <div className="min-h-screen bg-bg flex app-atmosphere">
         <DashboardSidebar />
-        <main className="flex-1 min-w-0 ml-0 md:ml-20 flex items-start justify-center py-8 md:py-16 px-4 md:px-10 pb-24 md:pb-16">
+        <main className="flex-1 min-w-0 ml-0 md:ml-20 flex items-start justify-center py-8 md:py-16 px-4 md:px-10 pb-32 md:pb-16">
           <div className="w-full max-w-xl">
 
             {/* Header */}
@@ -614,7 +614,7 @@ export default function PlanoPage() {
       <DashboardSidebar />
 
       {/* Main */}
-      <main className="flex-1 min-w-0 ml-0 md:ml-20 overflow-y-auto pb-24 md:pb-0">
+      <main className="flex-1 min-w-0 ml-0 md:ml-20 overflow-y-auto pb-32 md:pb-0">
         <div className="max-w-4xl mx-auto px-4 md:px-10 py-6 md:py-10 space-y-8">
 
           {/* Cabeçalho + ações */}
@@ -673,7 +673,7 @@ export default function PlanoPage() {
               </div>
 
               {!tarefaHoje ? (
-                <p className="text-text-faint text-sm">Sem tarefa agendada para hoje. Aproveite o dia de descanso! 🎉</p>
+                <p className="text-text-faint text-sm">Sem tarefa agendada para hoje. Aproveite o dia de descanso!</p>
               ) : tarefaHoje.concluido && !tarefaHoje.pulado ? (
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 bg-green-500/15 rounded-xl flex items-center justify-center flex-shrink-0">

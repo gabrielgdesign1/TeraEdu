@@ -6,7 +6,7 @@ import {
   Sparkles, BookOpen,
   ChevronRight, ChevronDown, CheckCircle2, XCircle, RotateCcw,
   Trophy, GraduationCap, Timer, Pencil,
-  Bookmark, BookmarkCheck, Trash2
+  Bookmark, BookmarkCheck, Trash2, Image as ImageIcon
 } from 'lucide-react'
 import { DashboardSidebar } from '@/components/DashboardSidebar'
 import { createClient } from '@/lib/supabase'
@@ -198,7 +198,7 @@ export default function Questoes() {
       <DashboardSidebar />
 
       {/* Conteúdo principal */}
-      <main className="flex-1 min-w-0 ml-0 md:ml-20 flex flex-col min-h-screen pb-24 md:pb-0">
+      <main className="flex-1 min-w-0 ml-0 md:ml-20 flex flex-col min-h-screen pb-32 md:pb-0">
 
         {/* Header */}
         <div className="px-4 md:px-10 pt-6 md:pt-8 pb-6 border-b border-border">
@@ -793,7 +793,7 @@ function SessaoQuestoes({
       const minutos = Math.max(1, Math.round([...tempos, tempoAtual].reduce((a, b) => a + b, 0) / 60))
       registrarAtividade({
         tipo: 'questao',
-        descricao: `${quantidade} questão${quantidade !== 1 ? 'ões' : ''} — ${vestibular}`,
+        descricao: `${quantidade} ${quantidade !== 1 ? 'questões' : 'questão'} — ${vestibular}`,
         materia,
         quantidade,
         minutos,
@@ -1311,7 +1311,7 @@ function renderQuestaoContent(text: string, imageDescriptions: string[]) {
       return (
         <div key={i} className="my-3 border border-dashed border-border rounded-xl overflow-hidden bg-bg">
           <div className="flex items-center gap-2 px-3 py-2 border-b border-border/60">
-            <span className="text-text-faint text-sm">🖼</span>
+            <ImageIcon size={13} className="text-text-faint" />
             <span className="text-text-faint text-[10px] font-semibold uppercase tracking-wider">Imagem {idx + 1}</span>
           </div>
           {desc && (
@@ -1454,7 +1454,7 @@ function SessaoDiscursiva({
       const minutos = Math.max(1, Math.round(tempos.reduce((a, b) => a + b, 0) / 60))
       registrarAtividade({
         tipo: 'questao',
-        descricao: `${total} questão${total !== 1 ? 'ões' : ''} discursiva${total !== 1 ? 's' : ''} — UNESP`,
+        descricao: `${total} ${total !== 1 ? 'questões' : 'questão'} discursiva${total !== 1 ? 's' : ''} — UNESP`,
         materia,
         quantidade: total,
         minutos,
@@ -1726,7 +1726,7 @@ function QuestoesSalvas() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-text font-semibold">{questoes.length} questão{questoes.length !== 1 ? 'ões' : ''} salva{questoes.length !== 1 ? 's' : ''}</h2>
+        <h2 className="text-text font-semibold">{questoes.length} {questoes.length !== 1 ? 'questões' : 'questão'} salva{questoes.length !== 1 ? 's' : ''}</h2>
       </div>
       <div className="flex flex-col gap-3">
         {questoes.map(q => (

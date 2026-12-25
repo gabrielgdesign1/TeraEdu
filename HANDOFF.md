@@ -93,7 +93,7 @@ src/
 │   │   ├── flashcards/, resumos/, tutora/, plano/, desempenho/
 │   │   ├── vestibulares/     # calendário de vestibulares (edições 2027)
 │   │   ├── planos/           # tela de upgrade (lê lib/planos.ts)
-│   │   └── configuracoes/    # Minha Conta / Meus Estudos / Assinatura
+│   │   └── configuracoes/    # só redireciona: as configurações abrem em ConfiguracoesModal
 │   └── api/
 │       ├── auth/{login,signup,recuperar-senha}/   # proxies server-side
 │       ├── tutora/, resumos/, resumos/pergunta/, flashcards/,
@@ -257,7 +257,7 @@ eval é cópia do da rota — mantenha sincronizado.
 | Premium | R$ 39,99 | R$ 399,90 | R$ 33,33 | 17% |
 
 ⚠️ Preço aparece em **dois lugares**: `lib/planos.ts` (fonte de verdade) e um array `PLANOS`
-duplicado em `dashboard/configuracoes/page.tsx`. Mude nos dois (ou unifique).
+duplicado em `components/ConfiguracoesModal.tsx`. Mude nos dois (ou unifique).
 
 ---
 

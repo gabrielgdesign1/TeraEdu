@@ -74,7 +74,7 @@ function PlanoCardDashboard() {
     return (
       <div className="bg-bg-card rounded-2xl p-5 border border-dashed border-border flex items-center justify-between">
         <div>
-          <p className="text-text font-semibold text-sm mb-1">📅 Plano de estudos personalizado</p>
+          <p className="text-text font-semibold text-sm mb-1">Plano de estudos personalizado</p>
           <p className="text-text-muted text-xs">Não sabe por onde começar? A IA organiza tudo para você.</p>
         </div>
         <Link href="/dashboard/plano"
@@ -98,8 +98,8 @@ function PlanoCardDashboard() {
         <div>
           <p className="text-text font-semibold text-sm mb-0.5">
             {tarefaHoje
-              ? `📅 Hoje: ${tarefaHoje.materia}${tarefaHoje.materia2 ? ` + ${tarefaHoje.materia2}` : ` — ${tarefaHoje.topico}`}`
-              : `📅 Plano ${plano.vestibular} — ${diasParaProva > 0 ? `${diasParaProva} dias para a prova` : 'Prova chegou!'}`}
+              ? `Hoje: ${tarefaHoje.materia}${tarefaHoje.materia2 ? ` + ${tarefaHoje.materia2}` : ` — ${tarefaHoje.topico}`}`
+              : `Plano ${plano.vestibular} — ${diasParaProva > 0 ? `${diasParaProva} dias para a prova` : 'Prova chegou!'}`}
           </p>
           {tarefaHoje && (
             <p className="text-text-muted text-xs">
@@ -191,7 +191,7 @@ export default function Dashboard() {
       <DashboardSidebar />
 
       {/* ── Main ── */}
-      <main className="flex-1 min-w-0 ml-0 md:ml-20 pb-24 md:pb-0">
+      <main className="flex-1 min-w-0 ml-0 md:ml-20 pb-32 md:pb-0">
 
         {/* Hero */}
         <div className="px-4 md:px-10 pt-8 md:pt-11 pb-9 border-b border-border/60 relative overflow-hidden">

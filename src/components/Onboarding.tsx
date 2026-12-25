@@ -83,12 +83,9 @@ export function Onboarding({
 
           {/* Saudação */}
           {step === 'universidade' && (
-            <div className="mb-2 flex items-center gap-2">
-              <span className="text-2xl">👋</span>
-              <p className="text-text-muted text-sm">
-                Olá{nome ? `, ${nome.split(' ')[0]}` : ''}! Vamos personalizar sua experiência.
-              </p>
-            </div>
+            <p className="mb-2 text-text-muted text-sm">
+              Olá{nome ? `, ${nome.split(' ')[0]}` : ''}! Vamos personalizar sua experiência.
+            </p>
           )}
 
           {/* ── Etapa 1: universidade ─────────────────────────────── */}
@@ -225,7 +222,7 @@ export function Onboarding({
                 <Target size={18} className="text-brand" />
                 <h2 className="text-text text-xl font-bold">Qual é seu principal objetivo?</h2>
               </div>
-              <p className="text-text-muted text-sm mb-6">Prometemos não te julgar. 😄</p>
+              <p className="text-text-muted text-sm mb-6">Prometemos não te julgar.</p>
               <div className="flex flex-col gap-2 mb-4">
                 {OBJETIVOS.map(o => (
                   <button

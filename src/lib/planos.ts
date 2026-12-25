@@ -4,7 +4,6 @@ export type PlanoFeature = { texto: string; ok: boolean }
 
 export type Plano = {
   id: PlanoId
-  emoji: string
   nome: string
   tagline: string
   precoMensal: number
@@ -21,7 +20,6 @@ export type Plano = {
 export const PLANOS: Plano[] = [
   {
     id: 'gratuito',
-    emoji: '🆓',
     nome: 'Gratuito',
     tagline: 'Para começar',
     precoMensal: 0,
@@ -40,7 +38,6 @@ export const PLANOS: Plano[] = [
   },
   {
     id: 'plus',
-    emoji: '⭐',
     nome: 'Plus',
     tagline: 'Para estudar todos os dias',
     precoMensal: 23.99,
@@ -60,7 +57,6 @@ export const PLANOS: Plano[] = [
   },
   {
     id: 'premium',
-    emoji: '💎',
     nome: 'Premium',
     tagline: 'Para uma preparação intensiva',
     precoMensal: 39.99,

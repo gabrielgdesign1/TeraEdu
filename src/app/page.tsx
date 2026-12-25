@@ -183,7 +183,7 @@ function HeroVitrine() {
               <div className="flex items-start justify-between gap-4 mb-6">
                 <div>
                   <p className="text-text-faint text-xs mb-0.5">Boa noite</p>
-                  <p className="text-text font-bold text-xl leading-tight">Ana 👋</p>
+                  <p className="text-text font-bold text-xl leading-tight">Ana</p>
                 </div>
                 <div className="hidden sm:flex gap-1.5">
                   {['Questões', 'Flashcards', 'Resumos'].map((t, i) => (
@@ -343,7 +343,7 @@ function MockFlashcard() {
           Capital da Revolução Francesa?
         </div>
         <div className="absolute inset-0 rounded-xl border border-brand/40 bg-brand/10 flex items-center justify-center text-[11px] font-semibold text-brand" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
-          Paris 🇫🇷
+          Paris
         </div>
       </div>
     </div>
@@ -825,7 +825,7 @@ export default function Home() {
                   <Magnetic>
                     <Link
                       href="/login"
-                      className="botao-brand group inline-flex items-center gap-2 font-semibold px-7 sm:px-10 py-4 rounded-2xl text-base whitespace-nowrap"
+                      className="botao-brand group inline-flex items-center gap-2 font-semibold px-4 sm:px-10 py-4 rounded-2xl text-sm sm:text-base whitespace-nowrap"
                     >
                       Criar conta grátis agora
                       <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />

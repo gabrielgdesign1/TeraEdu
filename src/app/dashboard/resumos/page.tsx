@@ -219,7 +219,7 @@ export default function Resumos() {
       </HistoryPanel>
 
       {/* ── Main ── */}
-      <main className="flex-1 min-w-0 ml-0 md:ml-[344px] flex flex-col min-h-screen pb-24 md:pb-0">
+      <main className="flex-1 min-w-0 ml-0 md:ml-[344px] flex flex-col min-h-screen pb-32 md:pb-0">
         {!resumo ? (
           <div className="flex-1 flex flex-col items-center justify-center px-4 md:px-6 py-8 md:py-10">
             <div className="w-full max-w-xl">
