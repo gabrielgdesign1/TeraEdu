@@ -825,7 +825,7 @@ export default function Home() {
                   <Magnetic>
                     <Link
                       href="/login"
-                      className="botao-brand group inline-flex items-center gap-2 font-semibold px-7 sm:px-10 py-4 rounded-2xl text-base whitespace-nowrap"
+                      className="botao-brand group inline-flex items-center gap-2 font-semibold px-4 sm:px-10 py-4 rounded-2xl text-sm sm:text-base whitespace-nowrap"
                     >
                       Criar conta grátis agora
                       <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />

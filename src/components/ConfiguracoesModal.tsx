@@ -144,7 +144,7 @@ function BotaoEditar({ rotulo, onClick }: { rotulo: string; onClick: () => void 
     <button
       onClick={onClick}
       aria-label={rotulo}
-      className="flex-shrink-0 flex items-center gap-1.5 text-text-muted hover:text-brand text-xs font-medium px-2.5 py-1.5 -my-1 rounded-lg hover:bg-bg-hover transition-colors"
+      className="flex-shrink-0 flex items-center gap-1.5 text-text-muted hover:text-brand text-xs font-medium px-2.5 py-2.5 -my-1 rounded-lg hover:bg-bg-hover transition-colors"
     >
       <Pencil size={12} /> Editar
     </button>
@@ -730,7 +730,7 @@ function Assinatura({ profile, salvarProfile, onFechar }: {
           <Link
             href="/dashboard/planos"
             onClick={onFechar}
-            className="text-text-muted hover:text-brand text-xs font-medium px-2.5 py-1.5 rounded-lg hover:bg-bg-hover transition-colors"
+            className="text-text-muted hover:text-brand text-xs font-medium px-2.5 py-2.5 rounded-lg hover:bg-bg-hover transition-colors"
           >
             Ver planos
           </Link>
@@ -755,7 +755,7 @@ function Assinatura({ profile, salvarProfile, onFechar }: {
         {planoAtual.id !== 'gratuito' && (
           <button
             onClick={() => { setErroCancelar(''); setShowCancelar(true) }}
-            className="mt-5 text-text-muted hover:text-red-500 text-xs transition-colors"
+            className="mt-3 -ml-2 px-2 py-2.5 text-text-muted hover:text-red-500 text-xs transition-colors"
           >
             Cancelar assinatura
           </button>

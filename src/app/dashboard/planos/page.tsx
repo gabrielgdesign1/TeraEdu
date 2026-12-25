@@ -41,7 +41,7 @@ export default function PlanosPage() {
     <div className="min-h-screen bg-bg flex app-atmosphere">
       <DashboardSidebar />
 
-      <main className="flex-1 min-w-0 ml-0 md:ml-20 px-4 md:px-10 py-8 md:py-16 pb-24 md:pb-16">
+      <main className="flex-1 min-w-0 ml-0 md:ml-20 px-4 md:px-10 py-8 md:py-16 pb-32 md:pb-16">
         <div className="max-w-5xl mx-auto">
 
           {/* Cabeçalho */}

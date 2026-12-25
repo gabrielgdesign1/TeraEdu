@@ -198,7 +198,7 @@ export default function Questoes() {
       <DashboardSidebar />
 
       {/* Conteúdo principal */}
-      <main className="flex-1 min-w-0 ml-0 md:ml-20 flex flex-col min-h-screen pb-24 md:pb-0">
+      <main className="flex-1 min-w-0 ml-0 md:ml-20 flex flex-col min-h-screen pb-32 md:pb-0">
 
         {/* Header */}
         <div className="px-4 md:px-10 pt-6 md:pt-8 pb-6 border-b border-border">

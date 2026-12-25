@@ -297,7 +297,7 @@ export function DashboardSidebar() {
     <nav
       className="md:hidden fixed left-3 right-3 z-50 flex items-stretch justify-around gap-1 p-1.5 rounded-[28px] border border-border/60 shadow-[0_8px_30px_rgba(0,0,0,0.18)]"
       style={{
-        bottom: 'calc(env(safe-area-inset-bottom) + 12px)',
+        bottom: 'calc(env(safe-area-inset-bottom) + 28px)',
         background: isDark ? 'rgba(26,29,39,0.97)' : 'rgba(255,255,255,0.97)',
       }}
     >
