@@ -793,7 +793,7 @@ function SessaoQuestoes({
       const minutos = Math.max(1, Math.round([...tempos, tempoAtual].reduce((a, b) => a + b, 0) / 60))
       registrarAtividade({
         tipo: 'questao',
-        descricao: `${quantidade} questão${quantidade !== 1 ? 'ões' : ''} — ${vestibular}`,
+        descricao: `${quantidade} ${quantidade !== 1 ? 'questões' : 'questão'} — ${vestibular}`,
         materia,
         quantidade,
         minutos,
@@ -1454,7 +1454,7 @@ function SessaoDiscursiva({
       const minutos = Math.max(1, Math.round(tempos.reduce((a, b) => a + b, 0) / 60))
       registrarAtividade({
         tipo: 'questao',
-        descricao: `${total} questão${total !== 1 ? 'ões' : ''} discursiva${total !== 1 ? 's' : ''} — UNESP`,
+        descricao: `${total} ${total !== 1 ? 'questões' : 'questão'} discursiva${total !== 1 ? 's' : ''} — UNESP`,
         materia,
         quantidade: total,
         minutos,
@@ -1726,7 +1726,7 @@ function QuestoesSalvas() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-text font-semibold">{questoes.length} questão{questoes.length !== 1 ? 'ões' : ''} salva{questoes.length !== 1 ? 's' : ''}</h2>
+        <h2 className="text-text font-semibold">{questoes.length} {questoes.length !== 1 ? 'questões' : 'questão'} salva{questoes.length !== 1 ? 's' : ''}</h2>
       </div>
       <div className="flex flex-col gap-3">
         {questoes.map(q => (

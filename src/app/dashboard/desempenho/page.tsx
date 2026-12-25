@@ -420,7 +420,7 @@ export default function DesempenhoPage() {
                     <div key={v}>
                       <div className="flex items-center justify-between mb-1.5">
                         <span className="text-text text-sm font-medium">{v}</span>
-                        <span className="text-text-muted text-sm tabular-nums">{t} questão{t !== 1 ? 'ões' : ''}</span>
+                        <span className="text-text-muted text-sm tabular-nums">{t} {t !== 1 ? 'questões' : 'questão'}</span>
                       </div>
                       <div className="h-2 bg-bg-hover rounded-full overflow-hidden">
                         <div className="h-full bg-brand rounded-full transition-all duration-700" style={{ width: `${w}%` }} />
